@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雙問卷互動式統計分析儀表板｜個體認同 × 生活環境與心理特質</title>
+<meta name="description" content="假如人生可以重新定義 (N=116) 與生活環境與心理特質調查 (N=104) 互動式獨立版統計分析報告，支援族群即時篩選、相關熱圖與散佈圖聯動、多元迴歸模擬器與跨卷八維整合象限。">
+<style>
+:root {
+  --bg: #F4F7FB;
+  --surface: #FFFFFF;
+  --surface-alt: #F8FAFC;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --muted: #64748B;
+  --border: #E2E8F0;
+  --navy: #1B365D;
+  --navy-deep: #0F2342;
+  --teal: #0F766E;
+  --teal-soft: #CCFBF1;
+  --red: #DC2626;
+  --red-soft: #FEE2E2;
+  --amber: #D97706;
+  --amber-soft: #FEF3C7;
+  --purple: #7C3AED;
+  --blue: #2563EB;
+  --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --radius: 14px;
+}
+[data-theme="dark"] {
+  --bg: #0B1120;
+  --surface: #111827;
+  --surface-alt: #1E293B;
+  --ink: #F1F5F9;
+  --ink-2: #CBD5E1;
+  --muted: #94A3B8;
+  --border: #1F2937;
+  --navy: #60A5FA;
+  --navy-deep: #020617;
+  --teal: #2DD4BF;
+  --teal-soft: rgba(45, 212, 191, 0.16);
+  --red: #F87171;
+  --red-soft: rgba(248, 113, 113, 0.16);
+  --amber: #FBBF24;
+  --amber-soft: rgba(251, 191, 36, 0.16);
+  --purple: #A78BFA;
+  --blue: #60A5FA;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--ink-2);
+  line-height: 1.7;
+  font-size: 15px;
+  transition: background 0.25s, color 0.25s;
+}
+
+/* Sticky Topbar */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(15, 35, 66, 0.94);
+  backdrop-filter: blur(12px);
+  color: #F8FAFC;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.topbar-inner {
+  max-width: 1280px; margin: 0 auto;
+  padding: 10px 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15.5px; color: #FFFFFF; text-decoration: none; }
+.brand-dot { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #2DD4BF, #3B82F6); display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #0F172A; }
+.nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav-links a {
+  color: #CBD5E1; text-decoration: none; font-size: 13px; font-weight: 600;
+  padding: 6px 11px; border-radius: 7px; transition: all 0.18s;
+}
+.nav-links a:hover, .nav-links a.active { background: rgba(94,234,212,0.16); color: #5EEAD4; }
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn {
+  background: rgba(255,255,255,0.1); color: #F1F5F9; border: 1px solid rgba(255,255,255,0.15);
+  padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 700;
+  font-family: inherit; transition: all 0.18s;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.2); }
+
+/* Container */
+.container { max-width: 1240px; margin: 0 auto; padding: 26px 22px 72px; }
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #0F2342 0%, #1B365D 55%, #115E59 100%);
+  color: #FFFFFF; border-radius: 18px; padding: 34px 38px; margin-bottom: 24px;
+  box-shadow: 0 14px 36px rgba(15, 35, 66, 0.22); position: relative; overflow: hidden;
+}
+.hero::after {
+  content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(94,234,212,0.22), transparent 70%); pointer-events: none;
+}
+.hero-tag {
+  display: inline-block; padding: 4px 12px; border-radius: 999px;
+  background: rgba(94,234,212,0.18); border: 1px solid rgba(94,234,212,0.4);
+  color: #5EEAD4; font-size: 12px; font-weight: 700; margin-bottom: 12px;
+}
+.hero h1 { font-size: 27px; font-weight: 800; line-height: 1.3; margin-bottom: 10px; }
+.hero p { color: #CBD5E1; max-width: 840px; font-size: 15px; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.16); font-size: 13px; }
+.hero-chip {
+  background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 999px; color: #E2E8F0; text-decoration: none;
+  border: 1px solid rgba(255,255,255,0.15); transition: background 0.15s;
+}
+a.hero-chip:hover { background: rgba(94,234,212,0.25); color: #FFFFFF; }
+
+/* KPI Grid */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-bottom: 26px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--navy);
+  border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
+  transition: transform 0.18s;
+}
+.kpi-card:hover { transform: translateY(-2px); }
+.kpi-card.red { border-top-color: var(--red); }
+.kpi-card.teal { border-top-color: var(--teal); }
+.kpi-card.amber { border-top-color: var(--amber); }
+.kpi-label { font-size: 12.2px; font-weight: 700; color: var(--muted); }
+.kpi-val { font-size: 26px; font-weight: 800; color: var(--ink); margin: 4px 0; font-variant-numeric: tabular-nums; }
+.kpi-card.red .kpi-val { color: var(--red); }
+.kpi-card.teal .kpi-val { color: var(--teal); }
+.kpi-card.amber .kpi-val { color: var(--amber); }
+.kpi-sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+/* Card Sections */
+.section-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px 30px; margin-bottom: 26px;
+  box-shadow: var(--shadow);
+}
+.sec-eyebrow { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--teal); margin-bottom: 4px; }
+.section-card h2 { font-size: 21px; color: var(--ink); padding-bottom: 10px; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
+.section-card h3 { font-size: 16.5px; color: var(--ink); margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; }
+.section-card h3::before { content: ""; width: 4px; height: 17px; background: var(--teal); border-radius: 3px; }
+
+/* Pills & Tabs */
+.pill-bar { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 16px; align-items: center; }
+.pill-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+.pill {
+  padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface-alt); color: var(--ink-2); font-size: 12.8px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: all 0.16s;
+}
+.pill:hover { border-color: var(--teal); color: var(--teal); }
+.pill.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+[data-theme="dark"] .pill.active { background: #0F766E; border-color: #0F766E; }
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; margin-top: 14px; }
+.grid-12 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; margin-top: 14px; align-items: start; }
+.panel {
+  background: var(--surface-alt); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px 20px;
+}
+.panel-title { font-size: 14.8px; font-weight: 800; color: var(--ink); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.panel-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+
+/* Callout */
+.callout {
+  border-left: 4px solid var(--teal); background: var(--teal-soft);
+  padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 14px;
+}
+.callout.warn { border-left-color: var(--red); background: var(--red-soft); }
+.callout strong { color: var(--ink); }
+
+/* SVG & Interactive Charts */
+.chart-box { width: 100%; overflow-x: auto; }
+svg.viz { width: 100%; height: auto; display: block; user-select: none; }
+svg.viz text { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+
+/* Q2 2x2 Quadrant Grid */
+.quad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.quad-cell {
+  border-radius: 10px; padding: 14px; text-align: center; border: 2px solid var(--border);
+  transition: transform 0.15s;
+}
+.quad-cell:hover { transform: scale(1.02); }
+.quad-cell .q-name { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.quad-cell .q-num { font-size: 22px; font-weight: 900; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.quad-cell .q-desc { font-size: 11.8px; color: var(--muted); }
+
+/* Interactive Heatmap Table */
+.hm-table { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 11.8px; }
+.hm-table th { padding: 6px 4px; color: var(--ink); font-weight: 700; text-align: center; font-size: 11.2px; }
+.hm-table th.row-h { text-align: right; padding-right: 8px; white-space: nowrap; }
+.hm-cell {
+  text-align: center; padding: 7px 3px; border-radius: 6px; cursor: pointer;
+  font-weight: 800; font-variant-numeric: tabular-nums; transition: transform 0.12s, box-shadow 0.12s;
+  border: 2px solid transparent; line-height: 1.15;
+}
+.hm-cell:hover { transform: scale(1.08); z-index: 3; position: relative; box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+.hm-cell.selected { border-color: #F59E0B !important; box-shadow: 0 0 0 2px rgba(245,158,11,0.45); }
+.hm-star { display: block; font-size: 10px; font-weight: 900; opacity: 0.9; }
+
+/* Simulator Sliders */
+.slider-row { margin-bottom: 12px; }
+.slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.slider-val { color: var(--teal); font-variant-numeric: tabular-nums; }
+input[type="range"] {
+  width: 100%; accent-color: var(--teal); cursor: pointer; height: 6px;
+}
+.gauge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.gauge-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 12px; text-align: center;
+}
+.gauge-title { font-size: 12px; font-weight: 700; color: var(--muted); }
+.gauge-score { font-size: 26px; font-weight: 900; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.gauge-delta { font-size: 12px; font-weight: 700; }
+.bar-track { width: 100%; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+/* Data Tables */
+.table-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 12px; align-items: center; }
+.table-controls input, .table-controls select {
+  padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13px;
+}
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.2px; }
+table.data-tbl th {
+  background: #1B365D; color: #FFFFFF; padding: 10px 11px; text-align: left; font-weight: 700;
+  white-space: nowrap; cursor: pointer; user-select: none;
+}
+table.data-tbl th:hover { background: #26487A; }
+table.data-tbl td { padding: 8.5px 11px; border-bottom: 1px solid var(--border); }
+table.data-tbl tbody tr:hover { background: var(--surface-alt); }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.2px; font-weight: 800; }
+.b-sig { background: var(--teal-soft); color: var(--teal); }
+.b-red { background: var(--red-soft); color: var(--red); }
+.b-ns { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+
+/* Floating Tooltip */
+#tooltip {
+  position: fixed; pointer-events: none; z-index: 9999; display: none;
+  background: rgba(15, 23, 42, 0.95); color: #F8FAFC; padding: 10px 13px;
+  border-radius: 9px; font-size: 12.5px; line-height: 1.5; max-width: 290px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.14);
+}
+#tooltip strong { color: #5EEAD4; }
+
+footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); }
+
+@media (max-width: 920px) {
+  .grid-12 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .gauge-grid { grid-template-columns: 1fr; }
+  .hero { padding: 24px 20px; }
+  .section-card { padding: 20px 16px; }
+}
+@media print {
+  .topbar, .pill-bar, .table-controls, #tooltip { display: none !important; }
+  body { background: #FFFFFF; color: #0F172A; }
+  .section-card { box-shadow: none; break-inside: avoid-page; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top"><span class="brand-dot">LM</span><span>個體認同 × 環境心理統計儀表板</span></a>
+    <nav class="nav-links" id="topNav">
+      <a href="#overview" class="active">總覽</a>
+      <a href="#survey1">問卷一：個體身分</a>
+      <a href="#survey2">問卷二：環境心理</a>
+      <a href="#simulator">迴歸模擬器</a>
+      <a href="#synthesis">跨卷整合象限</a>
+      <a href="#tables">完整數據表</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnTheme" onclick="toggleTheme()">🌙 深色模式</button>
+      <button class="icon-btn" onclick="window.print()">🖨 列印 / PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="top">
+  <!-- HERO -->
+  <section class="hero" id="overview">
+    <div class="hero-tag">Standalone Interactive Analytics · Pure HTML + JavaScript · Zero External Dependencies</div>
+    <h1>假如人生可以重新定義 × 生活環境與心理特質調查</h1>
+    <p>整合哲學思想實驗問卷（N = 116）與生活環境心理量表（N = 104），提供即時族群篩選、相關熱圖與散佈圖聯動、多元線性迴歸模擬器，以及雙問卷八大心理維度跨界整合分析。</p>
+    <div class="hero-links">
+      <a class="hero-chip" href="https://hunglinchen2003.github.io/redefining-life-survey/" target="_blank">🔗 問卷一題目：redefining-life-survey</a>
+      <a class="hero-chip" href="https://hunglinchen2003.github.io/environment-mind-survey/" target="_blank">🔗 問卷二題目：environment-mind-survey</a>
+      <span class="hero-chip">📅 資料收集：2026/12/06 – 12/10</span>
+      <span class="hero-chip">🔒 所有散佈資料均已完全去識別化並隨機洗牌</span>
+    </div>
+  </section>
+
+  <!-- KPI STRIP -->
+  <section class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="kpi-label">意識主體替換斷裂（Q6）</div>
+      <div class="kpi-val">-36.2 pp</div>
+      <div class="kpi-sub">中斷重啟 91.4% 認同 → 主體替換暴跌至 55.2%（McNemar p_Holm &lt; .0001）</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">記憶替換否定率（Q3-B）</div>
+      <div class="kpi-val">50.9%</div>
+      <div class="kpi-sub">全卷唯一過半否定同一性之單一維度（消失 80.2% → 替換 49.1%）</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">環境迴歸解釋力（R²）</div>
+      <div class="kpi-val">45.2%</div>
+      <div class="kpi-sub">整體心理健康 R²=45.2%（正向特質高達 52.5%｜VIF ≤ 1.50｜SW p=.969）</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">青少年心理健康落差</div>
+      <div class="kpi-val">d = -0.86</div>
+      <div class="kpi-sub">18 歲以下顯著低於成年人（3.07 vs 3.49, p &lt; .0001）；心理負荷高 d=+0.59</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">睡眠剝奪與自然匱乏</div>
+      <div class="kpi-val">76.0%</div>
+      <div class="kpi-sub">每日睡眠 7 小時以下（40.4% 不足 6 小時）；戶外自然接觸均分僅 1.94 / 5</div>
+    </div>
+  </section>
+
+  <!-- DEMOGRAPHICS INTERACTIVE -->
+  <section class="section-card">
+    <div class="sec-eyebrow">Section 01 · Sample Architecture &amp; Lifestyle Alert</div>
+    <h2>一、雙問卷樣本結構與生活型態探索</h2>
+    <div class="pill-bar" id="demoTabs">
+      <span class="pill-label">切換檢視：</span>
+      <button class="pill active" onclick="renderDemoChart('age', this)">年齡層分佈對比（S1 vs S2）</button>
+      <button class="pill" onclick="renderDemoChart('sleep', this)">問卷二：每日睡眠警訊</button>
+      <button class="pill" onclick="renderDemoChart('tenure', this)">問卷二：環境持續年資</button>
+    </div>
+    <div class="grid-12">
+      <div class="panel">
+        <div class="panel-title"><span id="demoChartTitle">年齡層分佈比較</span><span class="badge b-sig" id="demoChartTag">雙問卷高度一致</span></div>
+        <div class="chart-box" id="demoChartBox"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">資料品質檢核與關鍵洞察</div>
+        <ul style="margin-left:18px; font-size:13.8px; line-height:1.8;">
+          <li><strong>樣本完整度極高：</strong>問卷一 N = 116（22 題主實驗 0 缺失、僅 1 筆缺基本資料）；問卷二 N = 104（37 題 100% 完整、0 缺失、0 重複 ID）。</li>
+          <li><strong>雙峰世代結構：</strong>兩份問卷均以高中階段（16–18 歲：59.1% / 46.2%）與 41–60 歲成人（18.3% / 20.2%）為主，女性約占 67%–68%。</li>
+          <li><strong>跨世代睡眠剝奪：</strong>問卷二高達 <strong>76.0% 睡眠不足 7 小時</strong>（40.4% 低於 6 小時），青少年（42.4%）與成年人（37.8%）皆嚴重不足（p = .525）。</li>
+          <li><strong>敏感度驗證穩健：</strong>剔除問卷二 1 筆 P3 全填 5 分者後，整體環境×心理健康相關由 r = .551 略升至 .573，所有核心推論完全一致。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SURVEY 1 INTERACTIVE STUDIO -->
+  <section class="section-card" id="survey1">
+    <div class="sec-eyebrow">Section 02 · Survey 1 Interactive Studio (N = 116)</div>
+    <h2>二、問卷一《假如人生可以重新定義》互動分析工作室</h2>
+    <p style="font-size:14px; color:var(--muted);">點擊下方任意<strong>受試者族群或哲學分群</strong>，本區所有圖表（啞鈴圖、平行宇宙動機、身心四象限與寬容度指標）將同步即時重繪：</p>
+
+    <div class="pill-bar" id="s1CohortBar">
+      <span class="pill-label">篩選族群：</span>
+      <button class="pill active" data-cohort="all" onclick="setS1Cohort('all', this)">全體樣本 (116)</button>
+      <button class="pill" data-cohort="youth" onclick="setS1Cohort('youth', this)">青少年 ≤18歲 (78)</button>
+      <button class="pill" data-cohort="adult" onclick="setS1Cohort('adult', this)">成年人 ≥19歲 (37)</button>
+      <button class="pill" data-cohort="student" onclick="setS1Cohort('student', this)">在學學生 (84)</button>
+      <button class="pill" data-cohort="worker" onclick="setS1Cohort('worker', this)">社會人士 (31)</button>
+      <button class="pill" data-cohort="female" onclick="setS1Cohort('female', this)">女性 (78)</button>
+      <button class="pill" data-cohort="male" onclick="setS1Cohort('male', this)">男性 (34)</button>
+      <button class="pill" data-cohort="cl_high" onclick="setS1Cohort('cl_high', this)">分群：高度寬容派 (56)</button>
+      <button class="pill" data-cohort="cl_core" onclick="setS1Cohort('cl_core', this)">分群：記憶意識核心派 (39)</button>
+      <button class="pill" data-cohort="cl_strict" onclick="setS1Cohort('cl_strict', this)">分群：嚴格本質派 (21)</button>
+    </div>
+
+    <div class="callout" id="s1CohortSummary"></div>
+
+    <!-- Dumbbell Chart -->
+    <div class="panel" style="margin-bottom:20px;">
+      <div class="panel-title">
+        <span>八大維度「消失 (A)」vs「替換 (B)」身分延續認定率啞鈴圖</span>
+        <div style="display:flex; gap:6px;">
+          <button class="pill active" id="btnSortDiff" onclick="setS1Sort('diff', this)" style="padding:4px 10px;font-size:12px;">依替換落差排序</button>
+          <button class="pill" id="btnSortQid" onclick="setS1Sort('qid', this)" style="padding:4px 10px;font-size:12px;">依題號 Q3–Q10</button>
+          <button class="pill" id="btnSortB" onclick="setS1Sort('b', this)" style="padding:4px 10px;font-size:12px;">依替換否定率</button>
+        </div>
+      </div>
+      <div class="panel-sub">滑鼠移至圓點或連線可查看精確百分比、不一致配對數與 Holm 校正 McNemar p 值。藍色圓點＝消失 (A)，菱形＝替換 (B)。</div>
+      <div class="chart-box" id="s1DumbbellBox"></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Q1 Parallel Universe -->
+      <div class="panel">
+        <div class="panel-title"><span>Q1 平行宇宙：平分動機 vs Q1-B 合併意願</span><span class="badge b-red" id="q1bBadge"></span></div>
+        <div class="panel-sub">揭示「願意分錢」多出於同理心與公平感，而非視平行自己為同一人。</div>
+        <div class="chart-box" id="s1Q1Box"></div>
+      </div>
+      <!-- Q2 Body vs Mind -->
+      <div class="panel">
+        <div class="panel-title"><span>Q2 身心二元立場四象限（肉體 vs 心理）</span><span class="badge b-sig" id="q2MindBadge"></span></div>
+        <div class="panel-sub">比較 Q2-A（僅留肉體）與 Q2-B（心理轉移至機械人）之個體交叉分類。</div>
+        <div class="quad-grid" id="s1Q2Grid"></div>
+        <div style="margin-top:12px; font-size:12.5px; color:var(--muted); background:var(--surface); padding:10px 12px; border-radius:8px; border:1px solid var(--border);" id="s1Q11Note"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SURVEY 2 INTERACTIVE EXPLORER -->
+  <section class="section-card" id="survey2">
+    <div class="sec-eyebrow">Section 03 · Survey 2 Interactive Explorer (N = 104)</div>
+    <h2>三、問卷二《生活環境與心理特質》聯動探索器</h2>
+
+    <h3>3.1 互動式相關係數熱圖 × 即時散佈圖檢視器（點擊任意格子即可聯動！）</h3>
+    <div class="pill-bar">
+      <span class="pill-label">精選機制捷徑：</span>
+      <button class="pill" onclick="selectCorrCell(5, 10)">整體環境 × 整體心理健康 (r=+.55)</button>
+      <button class="pill" onclick="selectCorrCell(0, 5)">親密支持 × 情感共鳴 (r=+.49)</button>
+      <button class="pill" onclick="selectCorrCell(4, 1)">數位負荷 × 認知專注 (r=-.34)</button>
+      <button class="pill" onclick="selectCorrCell(2, 2)">多元自主 × 性格適應 (r=+.37)</button>
+      <button class="pill" onclick="selectCorrCell(1, 0)">自然節律 × 記憶力 (r=+.30)</button>
+      <button class="pill" onclick="selectCorrCell(0, 7)">親密支持 × 社會歸屬 (r=+.41)</button>
+    </div>
+    <div class="grid-12">
+      <div class="panel">
+        <div class="panel-title"><span>五大環境構面 × 心理特質相關矩陣（BH-FDR 校正）</span></div>
+        <div class="panel-sub">點擊任何色塊，右側立即繪製 104 筆去識別化實測散佈圖與 OLS 迴歸線（* q&lt;.05, ** q&lt;.01, *** q&lt;.001）。</div>
+        <div class="chart-box" id="s2HeatmapBox"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span id="scatterTitle">散佈圖檢視</span><span class="badge b-sig" id="scatterStatBadge"></span></div>
+        <div class="panel-sub" id="scatterMeta"></div>
+        <div class="chart-box" id="s2ScatterBox"></div>
+        <div style="display:flex; gap:14px; justify-content:center; font-size:12px; color:var(--muted); margin-top:6px;">
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#D97706;margin-right:4px;"></span>青少年 ≤18歲 (n=59)</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#1B365D;margin-right:4px;"></span>成年人 ≥19歲 (n=45)</span>
+          <span><span style="display:inline-block;width:14px;height:2px;background:#DC2626;vertical-align:middle;margin-right:4px;"></span>OLS 趨勢線</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>3.2 各題項平均分佈與族群落差比較</h3>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">
+          <span>各題項平均數 ± SD</span>
+          <div style="display:flex; gap:5px;">
+            <button class="pill active" onclick="renderItemsChart('p2', 'orig', this)" style="padding:4px 9px;font-size:11.8px;">Part 2 環境 (15)</button>
+            <button class="pill" onclick="renderItemsChart('p3', 'orig', this)" style="padding:4px 9px;font-size:11.8px;">Part 3 心理 (16)</button>
+            <button class="pill" id="btnItemSort" onclick="toggleItemSort()" style="padding:4px 9px;font-size:11.8px;">⇅ 依分數排序</button>
+          </div>
+        </div>
+        <div class="panel-sub">虛線為中點 3.0；橘紅色代表負荷／負向指標，藍綠色代表正向保護指標。</div>
+        <div class="chart-box" id="s2ItemsBox"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">
+          <span>族群與生活型態差異對比</span>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;" id="s2GroupBtns">
+            <button class="pill active" onclick="renderS2Group('age', this)" style="padding:4px 9px;font-size:11.8px;">青少年 vs 成人</button>
+            <button class="pill" onclick="renderS2Group('sleep', this)" style="padding:4px 9px;font-size:11.8px;">睡眠時數</button>
+            <button class="pill" onclick="renderS2Group('tenure', this)" style="padding:4px 9px;font-size:11.8px;">環境年資</button>
+            <button class="pill" onclick="renderS2Group('gender', this)" style="padding:4px 9px;font-size:11.8px;">性別</button>
+          </div>
+        </div>
+        <div class="panel-sub" id="s2GroupSub"></div>
+        <div class="chart-box" id="s2GroupBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGRESSION WHAT-IF SIMULATOR -->
+  <section class="section-card" id="simulator">
+    <div class="sec-eyebrow">Section 04 · Interactive Multiple Regression Simulator</div>
+    <h2>四、多元線性迴歸「生活環境 → 心理健康」即時預測模擬器</h2>
+    <p style="font-size:14px; color:var(--muted);">採用本研究實測估計之完整 OLS 多元迴歸方程式（控制年齡、睡眠與自由時間；所有 VIF ≤ 1.50；整體健康模型 R² = 45.2%，殘差 Shapiro-Wilk p = .969）。拖曳滑桿或點選情境預設，即時觀察環境調整對三項心理指標的邊際效應：</p>
+
+    <div class="pill-bar">
+      <span class="pill-label">快速情境預設：</span>
+      <button class="pill active" onclick="applyPreset('mean', this)">樣本平均基準</button>
+      <button class="pill" onclick="applyPreset('stressed_hs', this)">高壓低睡高中生</button>
+      <button class="pill" onclick="applyPreset('digital_heavy', this)">重度短影音碎片化</button>
+      <button class="pill" onclick="applyPreset('ideal', this)">理想滋養生活環境</button>
+    </div>
+
+    <div class="grid-12">
+      <div class="panel">
+        <div class="panel-title">調整生活環境與生活型態參數</div>
+        <div id="simSliders"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">即時預測結果（與樣本均值對比）</div>
+        <div class="gauge-grid" id="simGauges"></div>
+        <div class="panel-title" style="margin-top:8px;">各因子對「整體心理健康」之邊際貢獻拆解（相對於樣本均值）</div>
+        <div class="chart-box" id="simContribBox"></div>
+      </div>
+    </div>
+
+    <h3>標準化迴歸係數森林圖（β 與 95% 信賴區間）</h3>
+    <div class="pill-bar">
+      <span class="pill-label">切換迴歸模型：</span>
+      <button class="pill active" onclick="renderForest('PSY_wellbeing', this)">整體心理健康 (R² = 45.2%)</button>
+      <button class="pill" onclick="renderForest('PSY_pos', this)">正向心理特質 (R² = 52.5%)</button>
+      <button class="pill" onclick="renderForest('PSY_load', this)">心理負荷／疏離 (R² = 19.7%)</button>
+    </div>
+    <div class="panel">
+      <div class="chart-box" id="forestBox"></div>
+    </div>
+  </section>
+
+  <!-- CROSS-SURVEY SYNTHESIS -->
+  <section class="section-card" id="synthesis">
+    <div class="sec-eyebrow">Section 05 · Cross-Survey 8-Dimension Theoretical Synthesis</div>
+    <h2>五、雙問卷跨界整合：八大心理維度「身分核心度 × 環境可塑性」互動象限</h2>
+    <p style="font-size:14px; color:var(--muted);">點擊或移至圖中任意一個心理維度圓點，右側即展開該維度在問卷一（思想實驗否定率）與問卷二（五大環境解釋力 R² 與具體機制）之深度對照：</p>
+    <div class="grid-12">
+      <div class="panel">
+        <div class="panel-title"><span>身分核心度 × 環境可塑性 戰略四象限圖</span><span class="badge b-ns">探索趨勢 r = -0.50 (n=8)</span></div>
+        <div class="chart-box" id="crossQuadBox"></div>
+      </div>
+      <div class="panel" id="crossDetailCard"></div>
+    </div>
+    <div class="callout" style="margin-top:18px;">
+      <strong>跨界核心結論：</strong>「定義我是誰」與「決定我過得好不好」分屬兩個層次——<strong>主觀意識與自傳記憶</strong>構成不可替代的存在內核（象限 IV），在現實中最具內生穩定性；而<strong>社會歸屬、情感共鳴、人際信任與性格適應</strong>（象限 II）雖單獨變動不致抹煞個體身分，卻最深度仰賴外在親密支持、多元容錯文化與自然節律。環境很難改變「你是誰」，但環境深刻決定了「你活成什麼狀態的自己」。
+    </div>
+  </section>
+
+  <!-- FULL INTERACTIVE TABLES -->
+  <section class="section-card" id="tables">
+    <div class="sec-eyebrow">Section 06 · Searchable &amp; Sortable Statistical Tables</div>
+    <h2>六、完整統計檢定數據總表（支援即時搜尋與點擊表頭排序）</h2>
+    <div class="pill-bar">
+      <span class="pill-label">切換資料表：</span>
+      <button class="pill active" onclick="switchDataTable('s1', this)">問卷一：22 情境完整統計（依目前篩選族群）</button>
+      <button class="pill" onclick="switchDataTable('reg', this)">問卷二：多元迴歸完整係數表</button>
+      <button class="pill" onclick="switchDataTable('cross', this)">雙問卷：八大維度整合對照表</button>
+    </div>
+    <div class="table-controls" id="s1TblControls">
+      <input type="text" id="tblSearch" placeholder="搜尋題號、維度或情境關鍵字..." oninput="renderFullTable()">
+      <span style="font-size:12.5px; color:var(--muted);" id="tblCohortNote"></span>
+    </div>
+    <div class="table-wrap" id="fullTableWrap"></div>
+  </section>
+
+  <footer>
+    本互動式獨立網頁依據 <code>自主學習資料分析.xlsx</code> 及兩份問卷原始設計以純原生 HTML / CSS / JavaScript 建置，完全不依賴外部套件與伺服器。<br>
+    問卷一：<a href="https://hunglinchen2003.github.io/redefining-life-survey/" target="_blank" style="color:var(--teal);">redefining-life-survey</a> ｜ 問卷二：<a href="https://hunglinchen2003.github.io/environment-mind-survey/" target="_blank" style="color:var(--teal);">environment-mind-survey</a>
+  </footer>
+</main>
+
+<div id="tooltip"></div>
+
+<script>
+const DATA = {"demo":{"age_labels":["12歲以下","13–15歲","16–18歲(高中)","19–25歲","26–40歲","41–60歲","61歲+"],"s1_age_n":[2,8,68,5,4,21,7],"s1_age_pct":[1.7,7.0,59.1,4.3,3.5,18.3,6.1],"s2_age_n":[2,9,48,9,7,21,8],"s2_age_pct":[1.9,8.7,46.2,8.7,6.7,20.2,7.7],"sleep_labels":["6小時內","6–7小時","7–8小時","8–9小時","9小時以上"],"sleep_n":[42,37,17,5,3],"tenure_labels":["未滿 1 年","1–3 年","3–5 年","5–10 年","10 年以上"],"tenure_n":[19,11,19,16,39]},"s1_item_meta":[{"key":"Q1A","dim":"Q1 平行宇宙","desc":"跨維度年金：平分 500 萬"},{"key":"Q1B","dim":"Q1 平行宇宙","desc":"分歧時空十億：放棄回憶合併"},{"key":"Q2A","dim":"Q2 肉體與心理","desc":"狀況 A：僅留肉體、心理消失"},{"key":"Q2B","dim":"Q2 肉體與心理","desc":"狀況 B：肉體消失、心理移轉機械人"},{"key":"Q3A","dim":"Q3 人生記憶","desc":"狀況 A：記憶完全消失"},{"key":"Q3B","dim":"Q3 人生記憶","desc":"狀況 B：記憶完全替換為他人"},{"key":"Q4A","dim":"Q4 認知能力","desc":"狀況 A：認知能力完全喪失"},{"key":"Q4B","dim":"Q4 認知能力","desc":"狀況 B：認知思考模式替換"},{"key":"Q5A","dim":"Q5 性格特徵","desc":"狀況 A：原有性格完全消失"},{"key":"Q5B","dim":"Q5 性格特徵","desc":"狀況 B：性格替換為完全相反"},{"key":"Q6A","dim":"Q6 主觀意識","desc":"狀況 A：主觀意識中斷後重啟"},{"key":"Q6B","dim":"Q6 主觀意識","desc":"狀況 B：意識主體完全替換"},{"key":"Q7A","dim":"Q7 核心價值觀","desc":"狀況 A：核心價值觀完全消失"},{"key":"Q7B","dim":"Q7 核心價值觀","desc":"狀況 B：核心價值觀完全替換"},{"key":"Q8A","dim":"Q8 情感與依戀","desc":"狀況 A：情感體驗能力消失"},{"key":"Q8B","dim":"Q8 情感與依戀","desc":"狀況 B：情感對象連結替換"},{"key":"Q9A","dim":"Q9 人際關係","desc":"狀況 A：既有人際關係斷裂"},{"key":"Q9B","dim":"Q9 人際關係","desc":"狀況 B：既有人際關係替換"},{"key":"Q10A","dim":"Q10 社會身份","desc":"狀況 A：制度性社會身份消失"},{"key":"Q10B","dim":"Q10 社會身份","desc":"狀況 B：制度性社會身份替換"},{"key":"Q11A","dim":"Q11 綜合測試","desc":"狀況 A：僅保留記憶、其餘替換"},{"key":"Q11B","dim":"Q11 綜合測試","desc":"狀況 B：僅保留身體、心理消失"}],"s1_cohorts":{"all":{"label":"全體樣本","n":116,"tol_mean":12.57,"tol_sd":3.53,"items":{"Q1A":{"pos":73,"neg":43,"pct":62.9,"no_pct":37.1,"ci":[53.9,71.2],"p":"0.007","p_val":0.006832},"Q1B":{"pos":20,"neg":96,"pct":17.2,"no_pct":82.8,"ci":[11.4,25.1],"p":"< 0.0001","p_val":0.0},"Q2A":{"pos":61,"neg":55,"pct":52.6,"no_pct":47.4,"ci":[43.6,61.4],"p":"0.643","p_val":0.642667},"Q2B":{"pos":78,"neg":38,"pct":67.2,"no_pct":32.8,"ci":[58.3,75.1],"p":"0.0003","p_val":0.000258},"Q3A":{"pos":93,"neg":23,"pct":80.2,"no_pct":19.8,"ci":[72.0,86.4],"p":"< 0.0001","p_val":0.0},"Q3B":{"pos":57,"neg":59,"pct":49.1,"no_pct":50.9,"ci":[40.2,58.1],"p":"0.926","p_val":0.926078},"Q4A":{"pos":97,"neg":19,"pct":83.6,"no_pct":16.4,"ci":[75.8,89.3],"p":"< 0.0001","p_val":0.0},"Q4B":{"pos":97,"neg":19,"pct":83.6,"no_pct":16.4,"ci":[75.8,89.3],"p":"< 0.0001","p_val":0.0},"Q5A":{"pos":102,"neg":14,"pct":87.9,"no_pct":12.1,"ci":[80.8,92.7],"p":"< 0.0001","p_val":0.0},"Q5B":{"pos":101,"neg":15,"pct":87.1,"no_pct":12.9,"ci":[79.8,92.0],"p":"< 0.0001","p_val":0.0},"Q6A":{"pos":106,"neg":10,"pct":91.4,"no_pct":8.6,"ci":[84.9,95.3],"p":"< 0.0001","p_val":0.0},"Q6B":{"pos":64,"neg":52,"pct":55.2,"no_pct":44.8,"ci":[46.1,63.9],"p":"0.307","p_val":0.30709},"Q7A":{"pos":95,"neg":21,"pct":81.9,"no_pct":18.1,"ci":[73.9,87.8],"p":"< 0.0001","p_val":0.0},"Q7B":{"pos":98,"neg":18,"pct":84.5,"no_pct":15.5,"ci":[76.8,90.0],"p":"< 0.0001","p_val":0.0},"Q8A":{"pos":104,"neg":12,"pct":89.7,"no_pct":10.3,"ci":[82.8,94.0],"p":"< 0.0001","p_val":0.0},"Q8B":{"pos":99,"neg":17,"pct":85.3,"no_pct":14.7,"ci":[77.8,90.6],"p":"< 0.0001","p_val":0.0},"Q9A":{"pos":104,"neg":12,"pct":89.7,"no_pct":10.3,"ci":[82.8,94.0],"p":"< 0.0001","p_val":0.0},"Q9B":{"pos":102,"neg":14,"pct":87.9,"no_pct":12.1,"ci":[80.8,92.7],"p":"< 0.0001","p_val":0.0},"Q10A":{"pos":90,"neg":26,"pct":77.6,"no_pct":22.4,"ci":[69.2,84.2],"p":"< 0.0001","p_val":0.0},"Q10B":{"pos":87,"neg":29,"pct":75.0,"no_pct":25.0,"ci":[66.4,82.0],"p":"< 0.0001","p_val":0.0},"Q11A":{"pos":88,"neg":28,"pct":75.9,"no_pct":24.1,"ci":[67.3,82.7],"p":"< 0.0001","p_val":0.0},"Q11B":{"pos":68,"neg":48,"pct":58.6,"no_pct":41.4,"ci":[49.5,67.2],"p":"0.077","p_val":0.077262}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":80.2,"pb":49.1,"diff":-31.1,"b10":44,"c01":8,"p_raw":1.212238207147943e-06,"p_str":"< 0.0001","p_holm":"< 0.0001","sig":true},{"qid":"Q4","zh":"認知能力","pa":83.6,"pb":83.6,"diff":0.0,"b10":12,"c01":12,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":87.9,"pb":87.1,"diff":-0.8,"b10":4,"c01":3,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":91.4,"pb":55.2,"diff":-36.2,"b10":44,"c01":2,"p_raw":1.492986507526999e-09,"p_str":"< 0.0001","p_holm":"< 0.0001","sig":true},{"qid":"Q7","zh":"核心價值觀","pa":81.9,"pb":84.5,"diff":2.6,"b10":7,"c01":10,"p_raw":0.629058837890625,"p_str":"0.629","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":89.7,"pb":85.3,"diff":-4.4,"b10":8,"c01":3,"p_raw":0.2265625,"p_str":"0.227","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":89.7,"pb":87.9,"diff":-1.8,"b10":7,"c01":5,"p_raw":0.7744140625,"p_str":"0.774","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":77.6,"pb":75.0,"diff":-2.6,"b10":6,"c01":3,"p_raw":0.5078125,"p_str":"0.508","p_holm":"1.000","sig":false}],"q2_quad":{"both_yes":42,"mind_only":36,"body_only":19,"both_no":19},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":43,"pct":37.1,"merge_pct":20.9},{"key":"empathy","label":"平分：同理心與人道關懷","n":30,"pct":25.9,"merge_pct":3.3},{"key":"same_self","label":"平分：本質就是另一個我","n":19,"pct":16.4,"merge_pct":36.8},{"key":"luck","label":"平分：現代出生僅是運氣","n":12,"pct":10.3,"merge_pct":8.3},{"key":"gene","label":"平分：基因相同如血親","n":6,"pct":5.2,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":6,"pct":5.2,"merge_pct":33.3}]},"youth":{"label":"青少年 (18歲以下)","n":78,"tol_mean":12.14,"tol_sd":3.63,"items":{"Q1A":{"pos":47,"neg":31,"pct":60.3,"no_pct":39.7,"ci":[49.2,70.4],"p":"0.089","p_val":0.088782},"Q1B":{"pos":12,"neg":66,"pct":15.4,"no_pct":84.6,"ci":[9.0,25.0],"p":"< 0.0001","p_val":0.0},"Q2A":{"pos":37,"neg":41,"pct":47.4,"no_pct":52.6,"ci":[36.7,58.4],"p":"0.734","p_val":0.734342},"Q2B":{"pos":49,"neg":29,"pct":62.8,"no_pct":37.2,"ci":[51.7,72.7],"p":"0.031","p_val":0.030786},"Q3A":{"pos":60,"neg":18,"pct":76.9,"no_pct":23.1,"ci":[66.4,84.9],"p":"< 0.0001","p_val":2e-06},"Q3B":{"pos":33,"neg":45,"pct":42.3,"no_pct":57.7,"ci":[32.0,53.4],"p":"0.213","p_val":0.212683},"Q4A":{"pos":64,"neg":14,"pct":82.1,"no_pct":17.9,"ci":[72.1,89.0],"p":"< 0.0001","p_val":0.0},"Q4B":{"pos":63,"neg":15,"pct":80.8,"no_pct":19.2,"ci":[70.7,88.0],"p":"< 0.0001","p_val":0.0},"Q5A":{"pos":66,"neg":12,"pct":84.6,"no_pct":15.4,"ci":[75.0,91.0],"p":"< 0.0001","p_val":0.0},"Q5B":{"pos":66,"neg":12,"pct":84.6,"no_pct":15.4,"ci":[75.0,91.0],"p":"< 0.0001","p_val":0.0},"Q6A":{"pos":69,"neg":9,"pct":88.5,"no_pct":11.5,"ci":[79.5,93.8],"p":"< 0.0001","p_val":0.0},"Q6B":{"pos":40,"neg":38,"pct":51.3,"no_pct":48.7,"ci":[40.4,62.1],"p":"0.910","p_val":0.909946},"Q7A":{"pos":62,"neg":16,"pct":79.5,"no_pct":20.5,"ci":[69.2,87.0],"p":"< 0.0001","p_val":0.0},"Q7B":{"pos":65,"neg":13,"pct":83.3,"no_pct":16.7,"ci":[73.5,90.0],"p":"< 0.0001","p_val":0.0},"Q8A":{"pos":69,"neg":9,"pct":88.5,"no_pct":11.5,"ci":[79.5,93.8],"p":"< 0.0001","p_val":0.0},"Q8B":{"pos":66,"neg":12,"pct":84.6,"no_pct":15.4,"ci":[75.0,91.0],"p":"< 0.0001","p_val":0.0},"Q9A":{"pos":70,"neg":8,"pct":89.7,"no_pct":10.3,"ci":[81.0,94.7],"p":"< 0.0001","p_val":0.0},"Q9B":{"pos":68,"neg":10,"pct":87.2,"no_pct":12.8,"ci":[78.0,92.9],"p":"< 0.0001","p_val":0.0},"Q10A":{"pos":64,"neg":14,"pct":82.1,"no_pct":17.9,"ci":[72.1,89.0],"p":"< 0.0001","p_val":0.0},"Q10B":{"pos":61,"neg":17,"pct":78.2,"no_pct":21.8,"ci":[67.8,85.9],"p":"< 0.0001","p_val":1e-06},"Q11A":{"pos":56,"neg":22,"pct":71.8,"no_pct":28.2,"ci":[61.0,80.6],"p":"0.0001","p_val":0.000149},"Q11B":{"pos":41,"neg":37,"pct":52.6,"no_pct":47.4,"ci":[41.6,63.3],"p":"0.734","p_val":0.734342}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":76.9,"pb":42.3,"diff":-34.6,"b10":32,"c01":5,"p_raw":1.916753455669746e-05,"p_str":"< 0.0001","p_holm":"0.0001","sig":true},{"qid":"Q4","zh":"認知能力","pa":82.1,"pb":80.8,"diff":-1.3,"b10":10,"c01":9,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":84.6,"pb":84.6,"diff":0.0,"b10":2,"c01":2,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":88.5,"pb":51.3,"diff":-37.2,"b10":31,"c01":2,"p_raw":1.0926445169555436e-06,"p_str":"< 0.0001","p_holm":"< 0.0001","sig":true},{"qid":"Q7","zh":"核心價值觀","pa":79.5,"pb":83.3,"diff":3.8,"b10":4,"c01":7,"p_raw":0.548828125,"p_str":"0.549","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":88.5,"pb":84.6,"diff":-3.9,"b10":6,"c01":3,"p_raw":0.5078125,"p_str":"0.508","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":89.7,"pb":87.2,"diff":-2.5,"b10":5,"c01":3,"p_raw":0.7265625,"p_str":"0.727","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":82.1,"pb":78.2,"diff":-3.9,"b10":4,"c01":1,"p_raw":0.375,"p_str":"0.375","p_holm":"1.000","sig":false}],"q2_quad":{"both_yes":23,"mind_only":26,"body_only":14,"both_no":15},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":31,"pct":39.7,"merge_pct":19.4},{"key":"empathy","label":"平分：同理心與人道關懷","n":21,"pct":26.9,"merge_pct":4.8},{"key":"same_self","label":"平分：本質就是另一個我","n":11,"pct":14.1,"merge_pct":27.3},{"key":"luck","label":"平分：現代出生僅是運氣","n":7,"pct":9.0,"merge_pct":14.3},{"key":"gene","label":"平分：基因相同如血親","n":4,"pct":5.1,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":4,"pct":5.1,"merge_pct":25.0}]},"adult":{"label":"成年人 (19歲以上)","n":37,"tol_mean":13.54,"tol_sd":3.18,"items":{"Q1A":{"pos":26,"neg":11,"pct":70.3,"no_pct":29.7,"ci":[54.2,82.5],"p":"0.020","p_val":0.020074},"Q1B":{"pos":8,"neg":29,"pct":21.6,"no_pct":78.4,"ci":[11.4,37.2],"p":"0.0008","p_val":0.000753},"Q2A":{"pos":23,"neg":14,"pct":62.2,"no_pct":37.8,"ci":[46.1,75.9],"p":"0.188","p_val":0.187742},"Q2B":{"pos":28,"neg":9,"pct":75.7,"no_pct":24.3,"ci":[59.9,86.6],"p":"0.003","p_val":0.002563},"Q3A":{"pos":32,"neg":5,"pct":86.5,"no_pct":13.5,"ci":[72.0,94.1],"p":"< 0.0001","p_val":7e-06},"Q3B":{"pos":24,"neg":13,"pct":64.9,"no_pct":35.1,"ci":[48.8,78.2],"p":"0.099","p_val":0.098872},"Q4A":{"pos":32,"neg":5,"pct":86.5,"no_pct":13.5,"ci":[72.0,94.1],"p":"< 0.0001","p_val":7e-06},"Q4B":{"pos":33,"neg":4,"pct":89.2,"no_pct":10.8,"ci":[75.3,95.7],"p":"< 0.0001","p_val":1e-06},"Q5A":{"pos":35,"neg":2,"pct":94.6,"no_pct":5.4,"ci":[82.3,98.5],"p":"< 0.0001","p_val":0.0},"Q5B":{"pos":35,"neg":2,"pct":94.6,"no_pct":5.4,"ci":[82.3,98.5],"p":"< 0.0001","p_val":0.0},"Q6A":{"pos":36,"neg":1,"pct":97.3,"no_pct":2.7,"ci":[86.2,99.5],"p":"< 0.0001","p_val":0.0},"Q6B":{"pos":24,"neg":13,"pct":64.9,"no_pct":35.1,"ci":[48.8,78.2],"p":"0.099","p_val":0.098872},"Q7A":{"pos":32,"neg":5,"pct":86.5,"no_pct":13.5,"ci":[72.0,94.1],"p":"< 0.0001","p_val":7e-06},"Q7B":{"pos":33,"neg":4,"pct":89.2,"no_pct":10.8,"ci":[75.3,95.7],"p":"< 0.0001","p_val":1e-06},"Q8A":{"pos":35,"neg":2,"pct":94.6,"no_pct":5.4,"ci":[82.3,98.5],"p":"< 0.0001","p_val":0.0},"Q8B":{"pos":33,"neg":4,"pct":89.2,"no_pct":10.8,"ci":[75.3,95.7],"p":"< 0.0001","p_val":1e-06},"Q9A":{"pos":33,"neg":4,"pct":89.2,"no_pct":10.8,"ci":[75.3,95.7],"p":"< 0.0001","p_val":1e-06},"Q9B":{"pos":33,"neg":4,"pct":89.2,"no_pct":10.8,"ci":[75.3,95.7],"p":"< 0.0001","p_val":1e-06},"Q10A":{"pos":25,"neg":12,"pct":67.6,"no_pct":32.4,"ci":[51.5,80.4],"p":"0.047","p_val":0.047031},"Q10B":{"pos":25,"neg":12,"pct":67.6,"no_pct":32.4,"ci":[51.5,80.4],"p":"0.047","p_val":0.047031},"Q11A":{"pos":31,"neg":6,"pct":83.8,"no_pct":16.2,"ci":[68.9,92.3],"p":"< 0.0001","p_val":4.1e-05},"Q11B":{"pos":27,"neg":10,"pct":73.0,"no_pct":27.0,"ci":[57.0,84.6],"p":"0.008","p_val":0.007632}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":86.5,"pb":64.9,"diff":-21.6,"b10":11,"c01":3,"p_raw":0.057373046875,"p_str":"0.057","p_holm":"0.402","sig":false},{"qid":"Q4","zh":"認知能力","pa":86.5,"pb":89.2,"diff":2.7,"b10":2,"c01":3,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":94.6,"pb":94.6,"diff":0.0,"b10":1,"c01":1,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":97.3,"pb":64.9,"diff":-32.4,"b10":12,"c01":0,"p_raw":0.00048828125,"p_str":"0.0005","p_holm":"0.004","sig":true},{"qid":"Q7","zh":"核心價值觀","pa":86.5,"pb":89.2,"diff":2.7,"b10":2,"c01":3,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":94.6,"pb":89.2,"diff":-5.4,"b10":2,"c01":0,"p_raw":0.5,"p_str":"0.500","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":89.2,"pb":89.2,"diff":0.0,"b10":2,"c01":2,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":67.6,"pb":67.6,"diff":0.0,"b10":2,"c01":2,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false}],"q2_quad":{"both_yes":18,"mind_only":10,"body_only":5,"both_no":4},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":11,"pct":29.7,"merge_pct":27.3},{"key":"empathy","label":"平分：同理心與人道關懷","n":9,"pct":24.3,"merge_pct":0.0},{"key":"same_self","label":"平分：本質就是另一個我","n":8,"pct":21.6,"merge_pct":50.0},{"key":"luck","label":"平分：現代出生僅是運氣","n":5,"pct":13.5,"merge_pct":0.0},{"key":"gene","label":"平分：基因相同如血親","n":2,"pct":5.4,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":2,"pct":5.4,"merge_pct":50.0}]},"student":{"label":"在學學生","n":84,"tol_mean":12.21,"tol_sd":3.53,"items":{"Q1A":{"pos":52,"neg":32,"pct":61.9,"no_pct":38.1,"ci":[51.2,71.6],"p":"0.038","p_val":0.03753},"Q1B":{"pos":13,"neg":71,"pct":15.5,"no_pct":84.5,"ci":[9.3,24.7],"p":"< 0.0001","p_val":0.0},"Q2A":{"pos":40,"neg":44,"pct":47.6,"no_pct":52.4,"ci":[37.3,58.2],"p":"0.744","p_val":0.743644},"Q2B":{"pos":54,"neg":30,"pct":64.3,"no_pct":35.7,"ci":[53.6,73.7],"p":"0.012","p_val":0.011634},"Q3A":{"pos":64,"neg":20,"pct":76.2,"no_pct":23.8,"ci":[66.1,84.0],"p":"< 0.0001","p_val":2e-06},"Q3B":{"pos":36,"neg":48,"pct":42.9,"no_pct":57.1,"ci":[32.8,53.5],"p":"0.230","p_val":0.229864},"Q4A":{"pos":68,"neg":16,"pct":81.0,"no_pct":19.0,"ci":[71.3,87.9],"p":"< 0.0001","p_val":0.0},"Q4B":{"pos":69,"neg":15,"pct":82.1,"no_pct":17.9,"ci":[72.6,88.9],"p":"< 0.0001","p_val":0.0},"Q5A":{"pos":72,"neg":12,"pct":85.7,"no_pct":14.3,"ci":[76.7,91.6],"p":"< 0.0001","p_val":0.0},"Q5B":{"pos":72,"neg":12,"pct":85.7,"no_pct":14.3,"ci":[76.7,91.6],"p":"< 0.0001","p_val":0.0},"Q6A":{"pos":75,"neg":9,"pct":89.3,"no_pct":10.7,"ci":[80.9,94.3],"p":"< 0.0001","p_val":0.0},"Q6B":{"pos":42,"neg":42,"pct":50.0,"no_pct":50.0,"ci":[39.5,60.5],"p":"1.000","p_val":1.0},"Q7A":{"pos":68,"neg":16,"pct":81.0,"no_pct":19.0,"ci":[71.3,87.9],"p":"< 0.0001","p_val":0.0},"Q7B":{"pos":70,"neg":14,"pct":83.3,"no_pct":16.7,"ci":[73.9,89.8],"p":"< 0.0001","p_val":0.0},"Q8A":{"pos":75,"neg":9,"pct":89.3,"no_pct":10.7,"ci":[80.9,94.3],"p":"< 0.0001","p_val":0.0},"Q8B":{"pos":71,"neg":13,"pct":84.5,"no_pct":15.5,"ci":[75.3,90.7],"p":"< 0.0001","p_val":0.0},"Q9A":{"pos":76,"neg":8,"pct":90.5,"no_pct":9.5,"ci":[82.3,95.1],"p":"< 0.0001","p_val":0.0},"Q9B":{"pos":74,"neg":10,"pct":88.1,"no_pct":11.9,"ci":[79.5,93.4],"p":"< 0.0001","p_val":0.0},"Q10A":{"pos":67,"neg":17,"pct":79.8,"no_pct":20.2,"ci":[70.0,87.0],"p":"< 0.0001","p_val":0.0},"Q10B":{"pos":65,"neg":19,"pct":77.4,"no_pct":22.6,"ci":[67.4,85.0],"p":"< 0.0001","p_val":0.0},"Q11A":{"pos":61,"neg":23,"pct":72.6,"no_pct":27.4,"ci":[62.3,81.0],"p":"< 0.0001","p_val":4.1e-05},"Q11B":{"pos":43,"neg":41,"pct":51.2,"no_pct":48.8,"ci":[40.7,61.6],"p":"0.913","p_val":0.913202}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":76.2,"pb":42.9,"diff":-33.3,"b10":35,"c01":7,"p_raw":3.0973197723945537e-05,"p_str":"< 0.0001","p_holm":"0.0002","sig":true},{"qid":"Q4","zh":"認知能力","pa":81.0,"pb":82.1,"diff":1.1,"b10":10,"c01":11,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":85.7,"pb":85.7,"diff":0.0,"b10":2,"c01":2,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":89.3,"pb":50.0,"diff":-39.3,"b10":35,"c01":2,"p_raw":1.4345526239753835e-07,"p_str":"< 0.0001","p_holm":"< 0.0001","sig":true},{"qid":"Q7","zh":"核心價值觀","pa":81.0,"pb":83.3,"diff":2.3,"b10":5,"c01":7,"p_raw":0.7744140625,"p_str":"0.774","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":89.3,"pb":84.5,"diff":-4.8,"b10":7,"c01":3,"p_raw":0.34375,"p_str":"0.344","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":90.5,"pb":88.1,"diff":-2.4,"b10":5,"c01":3,"p_raw":0.7265625,"p_str":"0.727","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":79.8,"pb":77.4,"diff":-2.4,"b10":4,"c01":2,"p_raw":0.6875,"p_str":"0.688","p_holm":"1.000","sig":false}],"q2_quad":{"both_yes":25,"mind_only":29,"body_only":15,"both_no":15},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":32,"pct":38.1,"merge_pct":21.9},{"key":"empathy","label":"平分：同理心與人道關懷","n":23,"pct":27.4,"merge_pct":4.3},{"key":"same_self","label":"平分：本質就是另一個我","n":11,"pct":13.1,"merge_pct":27.3},{"key":"luck","label":"平分：現代出生僅是運氣","n":9,"pct":10.7,"merge_pct":11.1},{"key":"gene","label":"平分：基因相同如血親","n":5,"pct":6.0,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":4,"pct":4.8,"merge_pct":25.0}]},"worker":{"label":"社會人士／非學生","n":31,"tol_mean":13.61,"tol_sd":3.41,"items":{"Q1A":{"pos":21,"neg":10,"pct":67.7,"no_pct":32.3,"ci":[50.1,81.4],"p":"0.071","p_val":0.070756},"Q1B":{"pos":7,"neg":24,"pct":22.6,"no_pct":77.4,"ci":[11.4,39.8],"p":"0.003","p_val":0.003327},"Q2A":{"pos":20,"neg":11,"pct":64.5,"no_pct":35.5,"ci":[46.9,78.9],"p":"0.150","p_val":0.149613},"Q2B":{"pos":23,"neg":8,"pct":74.2,"no_pct":25.8,"ci":[56.8,86.3],"p":"0.011","p_val":0.010674},"Q3A":{"pos":28,"neg":3,"pct":90.3,"no_pct":9.7,"ci":[75.1,96.7],"p":"< 0.0001","p_val":5e-06},"Q3B":{"pos":21,"neg":10,"pct":67.7,"no_pct":32.3,"ci":[50.1,81.4],"p":"0.071","p_val":0.070756},"Q4A":{"pos":28,"neg":3,"pct":90.3,"no_pct":9.7,"ci":[75.1,96.7],"p":"< 0.0001","p_val":5e-06},"Q4B":{"pos":27,"neg":4,"pct":87.1,"no_pct":12.9,"ci":[71.1,94.9],"p":"< 0.0001","p_val":3.4e-05},"Q5A":{"pos":29,"neg":2,"pct":93.5,"no_pct":6.5,"ci":[79.3,98.2],"p":"< 0.0001","p_val":0.0},"Q5B":{"pos":29,"neg":2,"pct":93.5,"no_pct":6.5,"ci":[79.3,98.2],"p":"< 0.0001","p_val":0.0},"Q6A":{"pos":30,"neg":1,"pct":96.8,"no_pct":3.2,"ci":[83.8,99.4],"p":"< 0.0001","p_val":0.0},"Q6B":{"pos":22,"neg":9,"pct":71.0,"no_pct":29.0,"ci":[53.4,83.9],"p":"0.029","p_val":0.029449},"Q7A":{"pos":26,"neg":5,"pct":83.9,"no_pct":16.1,"ci":[67.4,92.9],"p":"0.0002","p_val":0.000192},"Q7B":{"pos":28,"neg":3,"pct":90.3,"no_pct":9.7,"ci":[75.1,96.7],"p":"< 0.0001","p_val":5e-06},"Q8A":{"pos":29,"neg":2,"pct":93.5,"no_pct":6.5,"ci":[79.3,98.2],"p":"< 0.0001","p_val":0.0},"Q8B":{"pos":28,"neg":3,"pct":90.3,"no_pct":9.7,"ci":[75.1,96.7],"p":"< 0.0001","p_val":5e-06},"Q9A":{"pos":27,"neg":4,"pct":87.1,"no_pct":12.9,"ci":[71.1,94.9],"p":"< 0.0001","p_val":3.4e-05},"Q9B":{"pos":27,"neg":4,"pct":87.1,"no_pct":12.9,"ci":[71.1,94.9],"p":"< 0.0001","p_val":3.4e-05},"Q10A":{"pos":22,"neg":9,"pct":71.0,"no_pct":29.0,"ci":[53.4,83.9],"p":"0.029","p_val":0.029449},"Q10B":{"pos":21,"neg":10,"pct":67.7,"no_pct":32.3,"ci":[50.1,81.4],"p":"0.071","p_val":0.070756},"Q11A":{"pos":26,"neg":5,"pct":83.9,"no_pct":16.1,"ci":[67.4,92.9],"p":"0.0002","p_val":0.000192},"Q11B":{"pos":25,"neg":6,"pct":80.6,"no_pct":19.4,"ci":[63.7,90.8],"p":"0.0009","p_val":0.000878}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":90.3,"pb":67.7,"diff":-22.6,"b10":8,"c01":1,"p_raw":0.0390625,"p_str":"0.039","p_holm":"0.273","sig":false},{"qid":"Q4","zh":"認知能力","pa":90.3,"pb":87.1,"diff":-3.2,"b10":2,"c01":1,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":93.5,"pb":93.5,"diff":0.0,"b10":1,"c01":1,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":96.8,"pb":71.0,"diff":-25.8,"b10":8,"c01":0,"p_raw":0.0078125,"p_str":"0.008","p_holm":"0.062","sig":false},{"qid":"Q7","zh":"核心價值觀","pa":83.9,"pb":90.3,"diff":6.4,"b10":1,"c01":3,"p_raw":0.625,"p_str":"0.625","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":93.5,"pb":90.3,"diff":-3.2,"b10":1,"c01":0,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":87.1,"pb":87.1,"diff":0.0,"b10":2,"c01":2,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":71.0,"pb":67.7,"diff":-3.3,"b10":2,"c01":1,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false}],"q2_quad":{"both_yes":16,"mind_only":7,"body_only":4,"both_no":4},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":10,"pct":32.3,"merge_pct":20.0},{"key":"empathy","label":"平分：同理心與人道關懷","n":7,"pct":22.6,"merge_pct":0.0},{"key":"same_self","label":"平分：本質就是另一個我","n":8,"pct":25.8,"merge_pct":50.0},{"key":"luck","label":"平分：現代出生僅是運氣","n":3,"pct":9.7,"merge_pct":0.0},{"key":"gene","label":"平分：基因相同如血親","n":1,"pct":3.2,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":2,"pct":6.5,"merge_pct":50.0}]},"female":{"label":"女性","n":78,"tol_mean":12.45,"tol_sd":3.38,"items":{"Q1A":{"pos":52,"neg":26,"pct":66.7,"no_pct":33.3,"ci":[55.6,76.1],"p":"0.004","p_val":0.004335},"Q1B":{"pos":14,"neg":64,"pct":17.9,"no_pct":82.1,"ci":[11.0,27.9],"p":"< 0.0001","p_val":0.0},"Q2A":{"pos":42,"neg":36,"pct":53.8,"no_pct":46.2,"ci":[42.9,64.5],"p":"0.572","p_val":0.571587},"Q2B":{"pos":51,"neg":27,"pct":65.4,"no_pct":34.6,"ci":[54.3,75.0],"p":"0.009","p_val":0.008772},"Q3A":{"pos":65,"neg":13,"pct":83.3,"no_pct":16.7,"ci":[73.5,90.0],"p":"< 0.0001","p_val":0.0},"Q3B":{"pos":36,"neg":42,"pct":46.2,"no_pct":53.8,"ci":[35.5,57.1],"p":"0.572","p_val":0.571587},"Q4A":{"pos":65,"neg":13,"pct":83.3,"no_pct":16.7,"ci":[73.5,90.0],"p":"< 0.0001","p_val":0.0},"Q4B":{"pos":66,"neg":12,"pct":84.6,"no_pct":15.4,"ci":[75.0,91.0],"p":"< 0.0001","p_val":0.0},"Q5A":{"pos":66,"neg":12,"pct":84.6,"no_pct":15.4,"ci":[75.0,91.0],"p":"< 0.0001","p_val":0.0},"Q5B":{"pos":67,"neg":11,"pct":85.9,"no_pct":14.1,"ci":[76.5,91.9],"p":"< 0.0001","p_val":0.0},"Q6A":{"pos":70,"neg":8,"pct":89.7,"no_pct":10.3,"ci":[81.0,94.7],"p":"< 0.0001","p_val":0.0},"Q6B":{"pos":39,"neg":39,"pct":50.0,"no_pct":50.0,"ci":[39.2,60.8],"p":"1.000","p_val":1.0},"Q7A":{"pos":63,"neg":15,"pct":80.8,"no_pct":19.2,"ci":[70.7,88.0],"p":"< 0.0001","p_val":0.0},"Q7B":{"pos":67,"neg":11,"pct":85.9,"no_pct":14.1,"ci":[76.5,91.9],"p":"< 0.0001","p_val":0.0},"Q8A":{"pos":70,"neg":8,"pct":89.7,"no_pct":10.3,"ci":[81.0,94.7],"p":"< 0.0001","p_val":0.0},"Q8B":{"pos":67,"neg":11,"pct":85.9,"no_pct":14.1,"ci":[76.5,91.9],"p":"< 0.0001","p_val":0.0},"Q9A":{"pos":69,"neg":9,"pct":88.5,"no_pct":11.5,"ci":[79.5,93.8],"p":"< 0.0001","p_val":0.0},"Q9B":{"pos":68,"neg":10,"pct":87.2,"no_pct":12.8,"ci":[78.0,92.9],"p":"< 0.0001","p_val":0.0},"Q10A":{"pos":61,"neg":17,"pct":78.2,"no_pct":21.8,"ci":[67.8,85.9],"p":"< 0.0001","p_val":1e-06},"Q10B":{"pos":57,"neg":21,"pct":73.1,"no_pct":26.9,"ci":[62.3,81.7],"p":"< 0.0001","p_val":5.6e-05},"Q11A":{"pos":58,"neg":20,"pct":74.4,"no_pct":25.6,"ci":[63.7,82.7],"p":"< 0.0001","p_val":2e-05},"Q11B":{"pos":45,"neg":33,"pct":57.7,"no_pct":42.3,"ci":[46.6,68.0],"p":"0.213","p_val":0.212683}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":83.3,"pb":46.2,"diff":-37.1,"b10":32,"c01":3,"p_raw":2.2137401230888635e-06,"p_str":"< 0.0001","p_holm":"< 0.0001","sig":true},{"qid":"Q4","zh":"認知能力","pa":83.3,"pb":84.6,"diff":1.3,"b10":9,"c01":10,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":84.6,"pb":85.9,"diff":1.3,"b10":2,"c01":3,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":89.7,"pb":50.0,"diff":-39.7,"b10":33,"c01":2,"p_raw":3.95885676595604e-07,"p_str":"< 0.0001","p_holm":"< 0.0001","sig":true},{"qid":"Q7","zh":"核心價值觀","pa":80.8,"pb":85.9,"diff":5.1,"b10":4,"c01":8,"p_raw":0.3876953125,"p_str":"0.388","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":89.7,"pb":85.9,"diff":-3.8,"b10":6,"c01":3,"p_raw":0.5078125,"p_str":"0.508","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":88.5,"pb":87.2,"diff":-1.3,"b10":5,"c01":4,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":78.2,"pb":73.1,"diff":-5.1,"b10":5,"c01":1,"p_raw":0.21875,"p_str":"0.219","p_holm":"1.000","sig":false}],"q2_quad":{"both_yes":28,"mind_only":23,"body_only":14,"both_no":13},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":26,"pct":33.3,"merge_pct":23.1},{"key":"empathy","label":"平分：同理心與人道關懷","n":21,"pct":26.9,"merge_pct":4.8},{"key":"same_self","label":"平分：本質就是另一個我","n":15,"pct":19.2,"merge_pct":40.0},{"key":"luck","label":"平分：現代出生僅是運氣","n":8,"pct":10.3,"merge_pct":0.0},{"key":"gene","label":"平分：基因相同如血親","n":4,"pct":5.1,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":4,"pct":5.1,"merge_pct":25.0}]},"male":{"label":"男性","n":34,"tol_mean":12.85,"tol_sd":4.02,"items":{"Q1A":{"pos":20,"neg":14,"pct":58.8,"no_pct":41.2,"ci":[42.2,73.6],"p":"0.392","p_val":0.391528},"Q1B":{"pos":5,"neg":29,"pct":14.7,"no_pct":85.3,"ci":[6.4,30.1],"p":"< 0.0001","p_val":3.9e-05},"Q2A":{"pos":17,"neg":17,"pct":50.0,"no_pct":50.0,"ci":[34.1,65.9],"p":"1.000","p_val":1.0},"Q2B":{"pos":23,"neg":11,"pct":67.6,"no_pct":32.4,"ci":[50.8,80.9],"p":"0.058","p_val":0.057613},"Q3A":{"pos":26,"neg":8,"pct":76.5,"no_pct":23.5,"ci":[60.0,87.6],"p":"0.003","p_val":0.002935},"Q3B":{"pos":19,"neg":15,"pct":55.9,"no_pct":44.1,"ci":[39.5,71.1],"p":"0.608","p_val":0.607591},"Q4A":{"pos":29,"neg":5,"pct":85.3,"no_pct":14.7,"ci":[69.9,93.6],"p":"< 0.0001","p_val":3.9e-05},"Q4B":{"pos":27,"neg":7,"pct":79.4,"no_pct":20.6,"ci":[63.2,89.7],"p":"0.0008","p_val":0.000821},"Q5A":{"pos":32,"neg":2,"pct":94.1,"no_pct":5.9,"ci":[80.9,98.4],"p":"< 0.0001","p_val":0.0},"Q5B":{"pos":31,"neg":3,"pct":91.2,"no_pct":8.8,"ci":[77.0,97.0],"p":"< 0.0001","p_val":1e-06},"Q6A":{"pos":32,"neg":2,"pct":94.1,"no_pct":5.9,"ci":[80.9,98.4],"p":"< 0.0001","p_val":0.0},"Q6B":{"pos":22,"neg":12,"pct":64.7,"no_pct":35.3,"ci":[47.9,78.5],"p":"0.121","p_val":0.121449},"Q7A":{"pos":28,"neg":6,"pct":82.4,"no_pct":17.6,"ci":[66.5,91.7],"p":"0.0002","p_val":0.000195},"Q7B":{"pos":29,"neg":5,"pct":85.3,"no_pct":14.7,"ci":[69.9,93.6],"p":"< 0.0001","p_val":3.9e-05},"Q8A":{"pos":31,"neg":3,"pct":91.2,"no_pct":8.8,"ci":[77.0,97.0],"p":"< 0.0001","p_val":1e-06},"Q8B":{"pos":30,"neg":4,"pct":88.2,"no_pct":11.8,"ci":[73.4,95.3],"p":"< 0.0001","p_val":6e-06},"Q9A":{"pos":31,"neg":3,"pct":91.2,"no_pct":8.8,"ci":[77.0,97.0],"p":"< 0.0001","p_val":1e-06},"Q9B":{"pos":30,"neg":4,"pct":88.2,"no_pct":11.8,"ci":[73.4,95.3],"p":"< 0.0001","p_val":6e-06},"Q10A":{"pos":27,"neg":7,"pct":79.4,"no_pct":20.6,"ci":[63.2,89.7],"p":"0.0008","p_val":0.000821},"Q10B":{"pos":27,"neg":7,"pct":79.4,"no_pct":20.6,"ci":[63.2,89.7],"p":"0.0008","p_val":0.000821},"Q11A":{"pos":27,"neg":7,"pct":79.4,"no_pct":20.6,"ci":[63.2,89.7],"p":"0.0008","p_val":0.000821},"Q11B":{"pos":22,"neg":12,"pct":64.7,"no_pct":35.3,"ci":[47.9,78.5],"p":"0.121","p_val":0.121449}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":76.5,"pb":55.9,"diff":-20.6,"b10":11,"c01":4,"p_raw":0.11846923828124999,"p_str":"0.118","p_holm":"0.829","sig":false},{"qid":"Q4","zh":"認知能力","pa":85.3,"pb":79.4,"diff":-5.9,"b10":3,"c01":1,"p_raw":0.625,"p_str":"0.625","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":94.1,"pb":91.2,"diff":-2.9,"b10":1,"c01":0,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":94.1,"pb":64.7,"diff":-29.4,"b10":10,"c01":0,"p_raw":0.001953125,"p_str":"0.002","p_holm":"0.016","sig":true},{"qid":"Q7","zh":"核心價值觀","pa":82.4,"pb":85.3,"diff":2.9,"b10":1,"c01":2,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":91.2,"pb":88.2,"diff":-3.0,"b10":1,"c01":0,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":91.2,"pb":88.2,"diff":-3.0,"b10":2,"c01":1,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":79.4,"pb":79.4,"diff":0.0,"b10":1,"c01":1,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false}],"q2_quad":{"both_yes":12,"mind_only":11,"body_only":5,"both_no":6},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":14,"pct":41.2,"merge_pct":14.3},{"key":"empathy","label":"平分：同理心與人道關懷","n":9,"pct":26.5,"merge_pct":0.0},{"key":"same_self","label":"平分：本質就是另一個我","n":3,"pct":8.8,"merge_pct":33.3},{"key":"luck","label":"平分：現代出生僅是運氣","n":4,"pct":11.8,"merge_pct":25.0},{"key":"gene","label":"平分：基因相同如血親","n":2,"pct":5.9,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":2,"pct":5.9,"merge_pct":50.0}]},"cl_high":{"label":"分群：高度寬容派","n":56,"tol_mean":14.93,"tol_sd":1.17,"items":{"Q1A":{"pos":36,"neg":20,"pct":64.3,"no_pct":35.7,"ci":[51.2,75.5],"p":"0.044","p_val":0.044047},"Q1B":{"pos":7,"neg":49,"pct":12.5,"no_pct":87.5,"ci":[6.2,23.6],"p":"< 0.0001","p_val":0.0},"Q2A":{"pos":44,"neg":12,"pct":78.6,"no_pct":21.4,"ci":[66.2,87.3],"p":"< 0.0001","p_val":2.1e-05},"Q2B":{"pos":44,"neg":12,"pct":78.6,"no_pct":21.4,"ci":[66.2,87.3],"p":"< 0.0001","p_val":2.1e-05},"Q3A":{"pos":51,"neg":5,"pct":91.1,"no_pct":8.9,"ci":[80.7,96.1],"p":"< 0.0001","p_val":0.0},"Q3B":{"pos":49,"neg":7,"pct":87.5,"no_pct":12.5,"ci":[76.4,93.8],"p":"< 0.0001","p_val":0.0},"Q4A":{"pos":51,"neg":5,"pct":91.1,"no_pct":8.9,"ci":[80.7,96.1],"p":"< 0.0001","p_val":0.0},"Q4B":{"pos":54,"neg":2,"pct":96.4,"no_pct":3.6,"ci":[87.9,99.0],"p":"< 0.0001","p_val":0.0},"Q5A":{"pos":56,"neg":0,"pct":100.0,"no_pct":0.0,"ci":[93.6,100],"p":"< 0.0001","p_val":0.0},"Q5B":{"pos":56,"neg":0,"pct":100.0,"no_pct":0.0,"ci":[93.6,100],"p":"< 0.0001","p_val":0.0},"Q6A":{"pos":56,"neg":0,"pct":100.0,"no_pct":0.0,"ci":[93.6,100],"p":"< 0.0001","p_val":0.0},"Q6B":{"pos":49,"neg":7,"pct":87.5,"no_pct":12.5,"ci":[76.4,93.8],"p":"< 0.0001","p_val":0.0},"Q7A":{"pos":54,"neg":2,"pct":96.4,"no_pct":3.6,"ci":[87.9,99.0],"p":"< 0.0001","p_val":0.0},"Q7B":{"pos":55,"neg":1,"pct":98.2,"no_pct":1.8,"ci":[90.6,99.7],"p":"< 0.0001","p_val":0.0},"Q8A":{"pos":55,"neg":1,"pct":98.2,"no_pct":1.8,"ci":[90.6,99.7],"p":"< 0.0001","p_val":0.0},"Q8B":{"pos":54,"neg":2,"pct":96.4,"no_pct":3.6,"ci":[87.9,99.0],"p":"< 0.0001","p_val":0.0},"Q9A":{"pos":55,"neg":1,"pct":98.2,"no_pct":1.8,"ci":[90.6,99.7],"p":"< 0.0001","p_val":0.0},"Q9B":{"pos":53,"neg":3,"pct":94.6,"no_pct":5.4,"ci":[85.4,98.2],"p":"< 0.0001","p_val":0.0},"Q10A":{"pos":45,"neg":11,"pct":80.4,"no_pct":19.6,"ci":[68.2,88.7],"p":"< 0.0001","p_val":5e-06},"Q10B":{"pos":46,"neg":10,"pct":82.1,"no_pct":17.9,"ci":[70.2,90.0],"p":"< 0.0001","p_val":1e-06},"Q11A":{"pos":48,"neg":8,"pct":85.7,"no_pct":14.3,"ci":[74.3,92.6],"p":"< 0.0001","p_val":0.0},"Q11B":{"pos":46,"neg":10,"pct":82.1,"no_pct":17.9,"ci":[70.2,90.0],"p":"< 0.0001","p_val":1e-06}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":91.1,"pb":87.5,"diff":-3.6,"b10":7,"c01":5,"p_raw":0.7744140625,"p_str":"0.774","p_holm":"1.000","sig":false},{"qid":"Q4","zh":"認知能力","pa":91.1,"pb":96.4,"diff":5.3,"b10":2,"c01":5,"p_raw":0.453125,"p_str":"0.453","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":100.0,"pb":100.0,"diff":0.0,"b10":0,"c01":0,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":100.0,"pb":87.5,"diff":-12.5,"b10":7,"c01":0,"p_raw":0.015625,"p_str":"0.016","p_holm":"0.125","sig":false},{"qid":"Q7","zh":"核心價值觀","pa":96.4,"pb":98.2,"diff":1.8,"b10":1,"c01":2,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":98.2,"pb":96.4,"diff":-1.8,"b10":2,"c01":1,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":98.2,"pb":94.6,"diff":-3.6,"b10":2,"c01":0,"p_raw":0.5,"p_str":"0.500","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":80.4,"pb":82.1,"diff":1.7,"b10":1,"c01":2,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false}],"q2_quad":{"both_yes":35,"mind_only":9,"body_only":9,"both_no":3},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":20,"pct":35.7,"merge_pct":10.0},{"key":"empathy","label":"平分：同理心與人道關懷","n":13,"pct":23.2,"merge_pct":0.0},{"key":"same_self","label":"平分：本質就是另一個我","n":9,"pct":16.1,"merge_pct":33.3},{"key":"luck","label":"平分：現代出生僅是運氣","n":5,"pct":8.9,"merge_pct":0.0},{"key":"gene","label":"平分：基因相同如血親","n":4,"pct":7.1,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":5,"pct":8.9,"merge_pct":40.0}]},"cl_core":{"label":"分群：記憶意識核心派","n":39,"tol_mean":12.41,"tol_sd":1.55,"items":{"Q1A":{"pos":27,"neg":12,"pct":69.2,"no_pct":30.8,"ci":[53.6,81.4],"p":"0.024","p_val":0.023703},"Q1B":{"pos":9,"neg":30,"pct":23.1,"no_pct":76.9,"ci":[12.6,38.3],"p":"0.001","p_val":0.001065},"Q2A":{"pos":10,"neg":29,"pct":25.6,"no_pct":74.4,"ci":[14.6,41.1],"p":"0.003","p_val":0.003378},"Q2B":{"pos":24,"neg":15,"pct":61.5,"no_pct":38.5,"ci":[45.9,75.1],"p":"0.200","p_val":0.199591},"Q3A":{"pos":33,"neg":6,"pct":84.6,"no_pct":15.4,"ci":[70.3,92.8],"p":"< 0.0001","p_val":1.4e-05},"Q3B":{"pos":5,"neg":34,"pct":12.8,"no_pct":87.2,"ci":[5.6,26.7],"p":"< 0.0001","p_val":2e-06},"Q4A":{"pos":34,"neg":5,"pct":87.2,"no_pct":12.8,"ci":[73.3,94.4],"p":"< 0.0001","p_val":2e-06},"Q4B":{"pos":36,"neg":3,"pct":92.3,"no_pct":7.7,"ci":[79.7,97.3],"p":"< 0.0001","p_val":0.0},"Q5A":{"pos":38,"neg":1,"pct":97.4,"no_pct":2.6,"ci":[86.8,99.5],"p":"< 0.0001","p_val":0.0},"Q5B":{"pos":39,"neg":0,"pct":100.0,"no_pct":0.0,"ci":[91.0,100],"p":"< 0.0001","p_val":0.0},"Q6A":{"pos":37,"neg":2,"pct":94.9,"no_pct":5.1,"ci":[83.1,98.6],"p":"< 0.0001","p_val":0.0},"Q6B":{"pos":9,"neg":30,"pct":23.1,"no_pct":76.9,"ci":[12.6,38.3],"p":"0.001","p_val":0.001065},"Q7A":{"pos":36,"neg":3,"pct":92.3,"no_pct":7.7,"ci":[79.7,97.3],"p":"< 0.0001","p_val":0.0},"Q7B":{"pos":34,"neg":5,"pct":87.2,"no_pct":12.8,"ci":[73.3,94.4],"p":"< 0.0001","p_val":2e-06},"Q8A":{"pos":39,"neg":0,"pct":100.0,"no_pct":0.0,"ci":[91.0,100],"p":"< 0.0001","p_val":0.0},"Q8B":{"pos":39,"neg":0,"pct":100.0,"no_pct":0.0,"ci":[91.0,100],"p":"< 0.0001","p_val":0.0},"Q9A":{"pos":36,"neg":3,"pct":92.3,"no_pct":7.7,"ci":[79.7,97.3],"p":"< 0.0001","p_val":0.0},"Q9B":{"pos":35,"neg":4,"pct":89.7,"no_pct":10.3,"ci":[76.4,95.9],"p":"< 0.0001","p_val":0.0},"Q10A":{"pos":34,"neg":5,"pct":87.2,"no_pct":12.8,"ci":[73.3,94.4],"p":"< 0.0001","p_val":2e-06},"Q10B":{"pos":30,"neg":9,"pct":76.9,"no_pct":23.1,"ci":[61.7,87.4],"p":"0.001","p_val":0.001065},"Q11A":{"pos":32,"neg":7,"pct":82.1,"no_pct":17.9,"ci":[67.3,91.0],"p":"< 0.0001","p_val":7e-05},"Q11B":{"pos":15,"neg":24,"pct":38.5,"no_pct":61.5,"ci":[24.9,54.1],"p":"0.200","p_val":0.199591}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":84.6,"pb":12.8,"diff":-71.8,"b10":29,"c01":1,"p_raw":8.243906238216844e-07,"p_str":"< 0.0001","p_holm":"< 0.0001","sig":true},{"qid":"Q4","zh":"認知能力","pa":87.2,"pb":92.3,"diff":5.1,"b10":3,"c01":5,"p_raw":0.7265625,"p_str":"0.727","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":97.4,"pb":100.0,"diff":2.6,"b10":0,"c01":1,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":94.9,"pb":23.1,"diff":-71.8,"b10":28,"c01":0,"p_raw":3.351596306607733e-07,"p_str":"< 0.0001","p_holm":"< 0.0001","sig":true},{"qid":"Q7","zh":"核心價值觀","pa":92.3,"pb":87.2,"diff":-5.1,"b10":3,"c01":1,"p_raw":0.625,"p_str":"0.625","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":100.0,"pb":100.0,"diff":0.0,"b10":0,"c01":0,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":92.3,"pb":89.7,"diff":-2.6,"b10":3,"c01":2,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":87.2,"pb":76.9,"diff":-10.3,"b10":4,"c01":0,"p_raw":0.125,"p_str":"0.125","p_holm":"0.750","sig":false}],"q2_quad":{"both_yes":4,"mind_only":20,"body_only":6,"both_no":9},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":12,"pct":30.8,"merge_pct":33.3},{"key":"empathy","label":"平分：同理心與人道關懷","n":12,"pct":30.8,"merge_pct":8.3},{"key":"same_self","label":"平分：本質就是另一個我","n":9,"pct":23.1,"merge_pct":44.4},{"key":"luck","label":"平分：現代出生僅是運氣","n":5,"pct":12.8,"merge_pct":0.0},{"key":"gene","label":"平分：基因相同如血親","n":0,"pct":0.0,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":1,"pct":2.6,"merge_pct":0.0}]},"cl_strict":{"label":"分群：嚴格本質懷疑派","n":21,"tol_mean":6.57,"tol_sd":3.16,"items":{"Q1A":{"pos":10,"neg":11,"pct":47.6,"no_pct":52.4,"ci":[28.3,67.6],"p":"1.000","p_val":1.0},"Q1B":{"pos":4,"neg":17,"pct":19.0,"no_pct":81.0,"ci":[7.7,40.0],"p":"0.007","p_val":0.007197},"Q2A":{"pos":7,"neg":14,"pct":33.3,"no_pct":66.7,"ci":[17.2,54.6],"p":"0.189","p_val":0.189247},"Q2B":{"pos":10,"neg":11,"pct":47.6,"no_pct":52.4,"ci":[28.3,67.6],"p":"1.000","p_val":1.0},"Q3A":{"pos":9,"neg":12,"pct":42.9,"no_pct":57.1,"ci":[24.5,63.5],"p":"0.664","p_val":0.663624},"Q3B":{"pos":3,"neg":18,"pct":14.3,"no_pct":85.7,"ci":[5.0,34.6],"p":"0.001","p_val":0.00149},"Q4A":{"pos":12,"neg":9,"pct":57.1,"no_pct":42.9,"ci":[36.5,75.5],"p":"0.664","p_val":0.663624},"Q4B":{"pos":7,"neg":14,"pct":33.3,"no_pct":66.7,"ci":[17.2,54.6],"p":"0.189","p_val":0.189247},"Q5A":{"pos":8,"neg":13,"pct":38.1,"no_pct":61.9,"ci":[20.8,59.1],"p":"0.383","p_val":0.38331},"Q5B":{"pos":6,"neg":15,"pct":28.6,"no_pct":71.4,"ci":[13.8,50.0],"p":"0.078","p_val":0.078354},"Q6A":{"pos":13,"neg":8,"pct":61.9,"no_pct":38.1,"ci":[40.9,79.2],"p":"0.383","p_val":0.38331},"Q6B":{"pos":6,"neg":15,"pct":28.6,"no_pct":71.4,"ci":[13.8,50.0],"p":"0.078","p_val":0.078354},"Q7A":{"pos":5,"neg":16,"pct":23.8,"no_pct":76.2,"ci":[10.6,45.1],"p":"0.027","p_val":0.026604},"Q7B":{"pos":9,"neg":12,"pct":42.9,"no_pct":57.1,"ci":[24.5,63.5],"p":"0.664","p_val":0.663624},"Q8A":{"pos":10,"neg":11,"pct":47.6,"no_pct":52.4,"ci":[28.3,67.6],"p":"1.000","p_val":1.0},"Q8B":{"pos":6,"neg":15,"pct":28.6,"no_pct":71.4,"ci":[13.8,50.0],"p":"0.078","p_val":0.078354},"Q9A":{"pos":13,"neg":8,"pct":61.9,"no_pct":38.1,"ci":[40.9,79.2],"p":"0.383","p_val":0.38331},"Q9B":{"pos":14,"neg":7,"pct":66.7,"no_pct":33.3,"ci":[45.4,82.8],"p":"0.189","p_val":0.189247},"Q10A":{"pos":11,"neg":10,"pct":52.4,"no_pct":47.6,"ci":[32.4,71.7],"p":"1.000","p_val":1.0},"Q10B":{"pos":11,"neg":10,"pct":52.4,"no_pct":47.6,"ci":[32.4,71.7],"p":"1.000","p_val":1.0},"Q11A":{"pos":8,"neg":13,"pct":38.1,"no_pct":61.9,"ci":[20.8,59.1],"p":"0.383","p_val":0.38331},"Q11B":{"pos":7,"neg":14,"pct":33.3,"no_pct":66.7,"ci":[17.2,54.6],"p":"0.189","p_val":0.189247}},"paired":[{"qid":"Q3","zh":"人生記憶","pa":42.9,"pb":14.3,"diff":-28.6,"b10":8,"c01":2,"p_raw":0.109375,"p_str":"0.109","p_holm":"0.766","sig":false},{"qid":"Q4","zh":"認知能力","pa":57.1,"pb":33.3,"diff":-23.8,"b10":7,"c01":2,"p_raw":0.1796875,"p_str":"0.180","p_holm":"1.000","sig":false},{"qid":"Q5","zh":"性格特徵","pa":38.1,"pb":28.6,"diff":-9.5,"b10":4,"c01":2,"p_raw":0.6875,"p_str":"0.688","p_holm":"1.000","sig":false},{"qid":"Q6","zh":"主觀意識","pa":61.9,"pb":28.6,"diff":-33.3,"b10":9,"c01":2,"p_raw":0.0654296875,"p_str":"0.065","p_holm":"0.523","sig":false},{"qid":"Q7","zh":"核心價值觀","pa":23.8,"pb":42.9,"diff":19.1,"b10":3,"c01":7,"p_raw":0.34375,"p_str":"0.344","p_holm":"1.000","sig":false},{"qid":"Q8","zh":"情感與依戀","pa":47.6,"pb":28.6,"diff":-19.0,"b10":6,"c01":2,"p_raw":0.2890625,"p_str":"0.289","p_holm":"1.000","sig":false},{"qid":"Q9","zh":"人際關係","pa":61.9,"pb":66.7,"diff":4.8,"b10":2,"c01":3,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false},{"qid":"Q10","zh":"社會身份","pa":52.4,"pb":52.4,"diff":0.0,"b10":1,"c01":1,"p_raw":1.0,"p_str":"1.000","p_holm":"1.000","sig":false}],"q2_quad":{"both_yes":3,"mind_only":7,"body_only":4,"both_no":7},"q1_reasons":[{"key":"solo","label":"獨享 1,000 萬（未平分）","n":11,"pct":52.4,"merge_pct":27.3},{"key":"empathy","label":"平分：同理心與人道關懷","n":5,"pct":23.8,"merge_pct":0.0},{"key":"same_self","label":"平分：本質就是另一個我","n":1,"pct":4.8,"merge_pct":0.0},{"key":"luck","label":"平分：現代出生僅是運氣","n":2,"pct":9.5,"merge_pct":50.0},{"key":"gene","label":"平分：基因相同如血親","n":2,"pct":9.5,"merge_pct":0.0},{"key":"other","label":"平分：其他（互惠／退路）","n":0,"pct":0.0,"merge_pct":0.0}]}},"s2_env_meta":[{"key":"ENV_support","label":"親密情感支持"},{"key":"ENV_nature","label":"自然節律品質"},{"key":"ENV_culture","label":"多元自主氛圍"},{"key":"ENV_space","label":"居住空間品質"},{"key":"ENV_digital","label":"數位碎片負荷 (負向)"},{"key":"ENV_total","label":"整體環境總分"}],"s2_psy_meta":[{"key":"PSY_memory","label":"記憶力"},{"key":"PSY_cognition","label":"認知專注"},{"key":"PSY_personality","label":"性格適應"},{"key":"PSY_consciousness","label":"自我覺察"},{"key":"PSY_values","label":"價值自主"},{"key":"PSY_emotion","label":"情感共鳴"},{"key":"PSY_relations","label":"人際信任"},{"key":"PSY_belonging","label":"社會歸屬"},{"key":"PSY_pos","label":"正向特質總分"},{"key":"PSY_load","label":"心理負荷總分"},{"key":"PSY_wellbeing","label":"整體心理健康"}],"s2_corr":{"r":[[0.189,0.122,0.032,0.218,0.213,0.492,0.388,0.411,0.531,-0.229,0.45],[0.301,0.129,0.23,0.186,0.22,0.276,0.189,0.39,0.513,-0.208,0.426],[0.253,0.133,0.371,0.012,0.347,0.084,0.204,0.304,0.384,-0.262,0.387],[0.118,0.033,0.048,0.053,0.133,0.265,0.192,0.225,0.324,-0.078,0.236],[-0.172,-0.343,-0.064,-0.126,-0.054,-0.184,0.069,-0.274,-0.178,0.236,-0.252],[0.321,0.232,0.222,0.191,0.3,0.424,0.293,0.506,0.614,-0.313,0.551]],"rho":[[0.186,0.123,0.018,0.225,0.238,0.485,0.35,0.39,0.537,-0.21,0.452],[0.293,0.115,0.217,0.149,0.193,0.27,0.214,0.391,0.47,-0.25,0.432],[0.172,0.077,0.324,0.065,0.303,0.016,0.209,0.254,0.302,-0.201,0.309],[0.146,0.032,0.046,0.05,0.135,0.228,0.162,0.259,0.32,-0.077,0.259],[-0.173,-0.364,-0.088,-0.113,-0.069,-0.176,0.046,-0.25,-0.181,0.221,-0.244],[0.345,0.254,0.232,0.154,0.29,0.36,0.26,0.505,0.61,-0.296,0.548]],"p":[["0.054","0.218","0.750","0.026","0.030","< 0.0001","< 0.0001","< 0.0001","< 0.0001","0.020","< 0.0001"],["0.002","0.193","0.019","0.059","0.025","0.005","0.054","< 0.0001","< 0.0001","0.034","< 0.0001"],["0.010","0.177","0.0001","0.904","0.0003","0.394","0.038","0.002","< 0.0001","0.007","< 0.0001"],["0.231","0.743","0.631","0.596","0.179","0.007","0.050","0.022","0.0008","0.430","0.016"],["0.081","0.0004","0.517","0.203","0.587","0.061","0.484","0.005","0.071","0.016","0.010"],["0.0009","0.018","0.024","0.052","0.002","< 0.0001","0.003","< 0.0001","< 0.0001","0.001","< 0.0001"]],"q":[["0.086","0.273","0.764","0.050","0.054","< 0.0001","0.0003","0.0001","< 0.0001","0.041","< 0.0001"],["0.007","0.253","0.041","0.090","0.049","0.015","0.086","0.0003","< 0.0001","0.060","< 0.0001"],["0.025","0.240","0.0005","0.904","0.001","0.471","0.065","0.006","0.0003","0.020","0.0003"],["0.282","0.764","0.668","0.643","0.240","0.019","0.084","0.044","0.003","0.503","0.037"],["0.114","0.002","0.581","0.259","0.643","0.091","0.555","0.015","0.103","0.037","0.025"],["0.0009","0.018","0.024","0.052","0.002","< 0.0001","0.003","< 0.0001","< 0.0001","0.001","< 0.0001"]],"q_num":[[0.08552,0.27311,0.76424,0.04968,0.05437,0.0,0.0003,0.00013,0.0,0.04145,2e-05],[0.00664,0.25268,0.04145,0.09009,0.04869,0.01485,0.08552,0.0003,0.0,0.06001,7e-05],[0.02467,0.24032,0.00054,0.90392,0.00143,0.47087,0.06528,0.00625,0.00031,0.02001,0.0003],[0.2824,0.76424,0.66791,0.6426,0.24032,0.01918,0.08405,0.04414,0.00311,0.5029,0.03689],[0.11404,0.00152,0.58059,0.25915,0.6426,0.09099,0.55459,0.01493,0.10317,0.03689,0.02467],[0.00088,0.01756,0.02365,0.05187,0.00198,1e-05,0.00252,0.0,0.0,0.00122,0.0]]},"s2_points":{"ENV_support":[2.67,3.33,4.67,3.67,5.0,3.0,3.67,4.67,2.33,3.67,3.0,2.33,3.0,3.33,3.67,5.0,3.0,3.67,4.0,3.0,5.0,1.67,4.33,3.0,5.0,4.33,4.0,3.0,4.0,3.33,4.0,3.33,4.67,2.67,4.67,4.67,3.33,5.0,5.0,5.0,3.33,4.0,5.0,3.33,5.0,4.33,5.0,4.67,3.0,4.33,4.33,5.0,3.67,4.33,3.0,3.33,2.67,3.33,3.0,5.0,4.33,3.33,4.0,4.0,2.67,3.33,4.33,4.0,3.0,1.67,3.67,3.0,2.67,4.0,3.33,4.0,3.67,3.33,5.0,3.67,1.0,3.67,4.0,3.0,2.33,5.0,4.33,2.0,3.33,3.67,3.0,3.67,4.0,2.0,3.33,3.67,4.33,3.33,4.0,4.0,2.67,4.33,4.0,1.67],"ENV_nature":[4.0,2.33,3.0,3.0,4.0,2.33,2.33,2.67,2.0,1.33,1.67,2.67,3.0,3.33,2.67,5.0,2.67,2.67,2.33,3.67,5.0,2.67,2.33,2.67,3.67,1.33,3.0,2.33,3.67,2.33,2.33,2.0,3.33,1.33,1.67,3.0,2.67,4.0,3.0,3.67,2.67,2.0,4.67,2.67,4.0,2.67,3.0,2.67,3.0,2.33,3.0,4.0,1.33,3.0,4.0,2.67,2.67,2.0,1.67,5.0,2.33,3.67,4.0,4.33,4.33,2.67,2.67,3.33,2.67,2.33,3.0,3.33,3.0,3.33,2.0,2.33,4.33,2.67,4.33,3.33,2.0,3.33,3.67,2.67,2.0,3.0,3.67,1.67,3.0,2.67,3.67,2.33,2.67,2.33,3.67,3.0,2.67,2.0,4.0,4.0,3.0,4.0,3.0,2.0],"ENV_culture":[3.33,3.0,3.67,2.67,3.33,3.0,4.33,2.67,3.0,4.0,3.33,3.0,3.33,1.33,4.0,4.0,1.67,4.33,3.67,3.67,3.67,3.33,3.33,3.67,5.0,3.0,4.0,3.0,3.0,2.33,3.0,4.67,3.67,3.0,3.0,4.67,2.0,3.33,3.67,2.0,2.67,3.67,2.67,3.67,5.0,3.67,4.33,4.0,3.0,4.33,2.67,4.67,3.0,3.67,4.0,4.0,4.0,3.33,2.67,3.67,3.67,3.0,3.67,2.67,5.0,4.0,3.33,2.33,3.0,2.67,2.33,3.67,2.67,3.0,3.33,2.0,3.0,3.67,4.0,3.33,2.0,3.67,5.0,3.0,4.0,4.33,3.67,2.33,3.33,4.0,3.0,3.33,3.0,3.67,4.0,3.33,3.0,4.67,3.33,4.0,3.0,3.0,3.0,3.67],"ENV_space":[2.0,3.33,3.33,2.67,3.67,2.67,2.0,5.0,2.67,4.0,3.0,1.67,3.67,3.67,2.67,5.0,2.67,4.0,2.67,4.0,5.0,1.67,3.33,3.33,4.67,3.67,2.67,3.33,3.67,1.67,3.67,3.0,2.0,1.0,2.67,3.33,2.67,4.33,4.0,5.0,2.67,3.67,4.0,3.67,4.67,3.33,3.67,3.67,3.67,1.67,2.33,2.67,3.33,3.67,1.67,2.33,2.67,2.0,3.0,3.0,2.67,3.67,4.67,3.67,1.67,3.0,3.67,2.67,2.67,1.33,4.67,2.33,2.33,3.67,3.0,2.67,2.67,2.33,1.67,2.67,2.0,2.33,4.67,3.67,2.33,2.33,4.33,1.33,3.33,4.0,3.33,1.67,3.67,4.0,2.67,4.0,4.33,3.0,4.33,4.33,3.0,3.0,2.33,4.33],"ENV_digital":[3.67,3.67,4.0,3.33,2.67,4.0,4.33,4.33,2.67,4.33,3.0,4.0,5.0,2.33,4.0,2.33,3.33,2.67,3.33,3.33,3.33,3.67,3.67,3.0,3.0,3.0,4.0,1.67,2.67,2.67,3.0,2.67,2.0,2.67,3.33,2.33,4.33,2.67,3.0,1.33,3.33,3.67,4.0,2.0,2.0,3.33,3.33,3.0,4.0,3.0,3.33,3.33,4.67,2.33,3.0,2.67,2.0,4.0,2.0,1.67,3.33,4.33,3.0,3.33,3.0,2.67,3.33,4.0,2.67,4.0,3.67,3.67,2.0,3.67,3.0,3.33,3.33,4.67,2.67,3.67,4.33,4.0,1.33,4.0,3.0,2.67,3.67,4.33,3.33,3.67,2.67,4.0,2.33,3.33,3.33,3.0,2.67,5.0,3.33,3.0,2.0,2.0,2.0,2.33],"ENV_total":[2.87,2.87,3.33,2.93,3.87,2.6,2.8,3.33,2.67,2.93,2.8,2.33,2.8,3.07,3.0,4.53,2.53,3.6,3.07,3.4,4.27,2.33,3.13,3.13,4.27,3.07,3.13,3.2,3.53,2.6,3.2,3.27,3.53,2.27,2.93,3.87,2.47,4.0,3.73,4.07,2.8,3.13,3.67,3.47,4.53,3.33,3.73,3.6,2.93,3.13,3.0,3.8,2.53,3.67,3.13,3.13,3.2,2.53,2.87,4.2,3.13,3.07,3.87,3.47,3.33,3.27,3.33,2.87,2.93,2.0,3.2,2.93,2.93,3.27,2.93,2.73,3.27,2.67,3.67,3.07,1.73,3.0,4.4,2.87,2.73,3.6,3.67,1.8,3.13,3.33,3.27,2.6,3.4,2.93,3.27,3.4,3.53,2.8,3.67,3.87,3.13,3.67,3.27,3.07],"PSY_memory":[2.0,2.0,2.0,3.5,3.5,2.5,2.0,4.0,1.0,4.0,2.5,1.5,3.5,1.0,3.0,4.5,1.5,2.0,3.0,4.0,3.0,3.5,2.5,2.5,3.5,2.0,3.5,3.0,3.0,1.0,3.0,2.0,2.0,3.5,3.5,4.5,3.5,4.0,3.5,4.0,5.0,3.0,3.5,3.5,4.0,2.0,4.5,2.5,3.0,3.0,2.5,5.0,1.5,4.5,3.5,2.5,5.0,3.0,4.0,5.0,2.5,2.5,4.0,2.5,5.0,4.0,2.0,3.5,3.0,4.5,3.0,4.0,3.0,4.0,2.0,1.5,2.5,2.5,3.0,1.5,4.0,3.0,4.0,3.5,3.5,5.0,2.5,3.5,2.0,2.0,3.5,2.5,4.5,3.5,3.0,3.0,4.0,2.5,3.0,4.0,2.0,4.0,2.5,1.0],"PSY_cognition":[3.0,2.5,4.0,3.5,4.5,3.0,4.0,3.0,3.5,1.5,2.5,4.0,2.0,1.0,3.0,4.5,4.0,4.5,2.5,3.5,3.0,2.5,4.0,2.0,3.5,3.0,2.0,4.5,4.5,3.0,3.0,4.0,4.5,4.0,2.5,4.5,3.0,5.0,2.5,3.0,3.0,3.0,3.5,3.0,4.0,3.0,4.0,3.0,3.0,3.5,4.5,2.0,2.0,5.0,3.5,3.0,5.0,2.5,4.0,3.5,2.5,3.0,4.5,2.5,4.5,4.0,2.5,2.0,3.0,3.0,4.0,2.5,3.0,2.5,3.5,4.0,3.0,5.0,3.0,2.0,3.5,3.0,4.5,2.5,4.5,2.0,4.0,3.5,2.5,2.5,2.5,4.0,4.5,3.0,1.5,3.0,4.5,2.5,3.5,3.5,3.5,3.5,4.5,2.0],"PSY_personality":[4.0,2.0,3.0,1.5,2.0,3.0,4.5,2.5,2.5,4.5,2.0,2.5,3.5,1.5,2.0,3.5,2.0,3.5,2.5,2.0,3.0,3.5,4.0,2.5,2.5,2.0,2.5,4.0,4.5,1.5,2.5,4.0,1.5,3.0,1.5,4.5,2.0,4.0,3.5,3.0,4.0,1.5,2.5,3.5,3.0,4.0,3.5,2.0,3.0,2.0,3.0,5.0,1.5,3.5,3.0,4.0,3.5,2.5,3.5,4.5,3.0,3.0,3.5,3.5,5.0,3.0,4.0,1.5,2.5,4.0,5.0,3.0,3.5,2.0,2.5,2.5,3.5,5.0,3.0,2.5,3.0,5.0,5.0,3.5,4.0,5.0,2.5,2.5,2.5,2.0,3.5,2.5,1.5,2.5,3.0,3.0,3.5,3.0,4.0,4.0,1.0,2.5,2.5,3.0],"PSY_consciousness":[1.5,2.0,3.0,2.5,4.0,3.0,3.0,2.0,2.5,2.0,2.0,3.0,3.5,4.0,3.5,4.0,2.5,2.0,3.0,3.0,3.0,3.0,4.0,3.0,3.5,4.0,1.5,3.5,2.5,2.0,1.0,2.0,3.0,2.0,3.0,4.0,3.0,3.5,4.0,3.0,5.0,2.0,3.0,3.5,3.0,3.5,3.0,3.0,3.0,3.5,2.5,3.0,4.0,3.5,3.5,2.5,1.5,3.0,3.0,5.0,3.5,4.0,3.0,3.0,3.0,4.0,2.5,3.0,3.0,1.5,1.5,2.5,4.0,3.0,2.0,4.0,3.0,4.5,3.0,3.0,3.5,3.5,3.5,3.5,3.5,4.0,3.0,3.0,2.0,3.0,3.0,3.0,2.5,3.0,3.0,3.0,4.0,1.5,3.0,2.0,2.5,2.5,3.5,3.0],"PSY_values":[2.0,2.5,2.5,3.0,3.5,3.0,3.5,2.0,4.0,4.5,2.0,3.5,3.0,1.0,2.0,4.5,2.0,3.0,3.0,3.5,3.0,3.0,4.5,2.0,4.5,3.0,4.0,3.5,3.0,2.5,4.5,4.0,4.0,3.0,2.5,2.5,2.0,4.0,4.5,2.5,4.5,3.0,3.5,3.0,4.5,5.0,3.5,2.5,3.5,4.0,3.5,3.0,3.0,3.0,3.0,3.5,3.0,3.5,3.0,5.0,2.5,4.0,5.0,4.5,4.0,4.5,3.5,3.0,3.0,2.5,3.0,3.5,2.5,3.0,2.0,4.0,4.0,4.5,3.0,4.5,4.0,3.5,3.5,2.0,4.0,5.0,4.0,2.5,2.5,4.0,2.5,4.0,3.5,2.5,3.5,2.0,4.5,4.0,4.5,5.0,4.5,4.0,2.0,4.0],"PSY_emotion":[2.5,3.0,3.5,5.0,4.0,3.0,3.0,3.0,2.5,3.5,4.0,3.0,3.0,3.5,3.0,5.0,2.5,3.0,4.0,3.5,3.0,2.5,4.0,1.5,4.5,4.5,2.5,2.5,4.5,3.0,3.0,5.0,3.5,3.0,4.5,4.5,4.5,4.0,4.0,4.5,4.5,3.0,3.5,3.0,5.0,4.5,3.0,3.0,3.0,4.0,4.0,3.0,4.5,5.0,3.0,4.0,2.5,3.0,3.0,5.0,3.0,3.0,5.0,5.0,4.5,3.0,4.0,4.0,3.5,3.5,4.0,3.5,4.0,4.5,2.5,4.0,4.0,4.5,3.0,3.0,2.5,4.0,3.5,3.0,1.5,5.0,4.0,1.0,3.5,4.0,3.5,3.5,4.5,3.5,2.5,3.0,3.5,3.5,3.5,3.5,3.0,4.0,4.0,3.0],"PSY_relations":[2.5,3.0,3.5,4.5,3.0,3.0,5.0,2.5,2.5,3.5,3.0,2.5,5.0,2.0,2.5,3.0,2.5,3.0,2.0,3.0,3.0,1.0,4.5,3.0,3.5,3.5,2.0,3.5,3.5,3.0,5.0,3.0,2.5,2.0,3.0,4.0,3.5,4.0,3.0,3.0,4.0,3.0,4.5,3.0,3.5,5.0,3.5,3.5,2.5,3.5,3.5,4.0,2.5,3.0,4.0,4.0,1.0,3.5,2.5,5.0,2.0,2.0,3.5,3.5,1.5,4.0,3.0,5.0,2.5,3.0,5.0,3.0,4.0,3.0,2.5,2.0,3.5,4.5,4.0,4.0,1.5,3.5,4.5,3.5,3.0,5.0,4.0,1.5,2.0,4.5,3.5,4.0,3.5,3.5,3.5,4.0,3.5,4.5,1.5,4.5,1.5,3.5,2.0,2.5],"PSY_belonging":[2.5,4.0,5.0,4.0,4.5,3.0,4.0,1.0,4.0,4.0,3.0,3.5,2.5,1.5,2.0,4.5,2.5,3.5,2.5,3.5,3.0,2.5,4.0,2.5,5.0,2.0,1.0,3.5,2.5,3.0,5.0,4.0,3.0,3.0,3.0,4.5,4.0,5.0,4.0,3.0,3.0,3.0,4.5,4.0,5.0,5.0,4.0,4.0,2.5,2.5,2.5,4.0,1.0,5.0,4.0,4.0,1.5,4.0,3.0,5.0,3.5,1.5,5.0,4.5,5.0,2.5,3.0,5.0,3.0,2.0,4.0,2.5,4.0,4.5,3.5,3.5,4.0,2.5,3.5,3.5,1.5,4.0,5.0,3.0,2.5,5.0,5.0,1.0,1.5,4.5,4.5,2.5,3.0,4.0,4.0,5.0,3.0,2.5,3.0,3.5,4.0,3.0,4.0,1.0],"PSY_pos":[2.88,2.88,4.0,3.25,4.0,3.0,3.0,3.12,3.12,3.75,2.88,2.75,3.5,2.12,3.38,4.5,2.88,3.88,2.88,3.88,5.0,3.12,4.0,2.88,4.88,3.5,2.75,3.5,4.12,2.88,3.75,4.12,3.25,2.88,3.38,4.5,3.12,4.5,3.88,3.5,4.5,3.0,4.25,3.75,5.0,4.0,4.12,3.5,3.12,3.38,3.62,3.62,2.88,4.0,3.5,3.62,2.75,3.12,3.62,5.0,2.75,3.25,4.88,3.88,4.38,4.12,3.62,3.62,2.75,3.12,3.38,3.12,3.5,4.12,3.0,3.75,4.0,4.25,4.75,3.62,3.88,4.12,3.88,3.62,3.5,4.75,4.12,3.12,3.0,3.62,3.75,3.62,3.62,3.0,3.38,3.75,4.12,3.5,3.25,4.25,2.5,3.38,3.88,2.75],"PSY_load":[3.88,3.62,3.38,2.38,2.75,3.12,1.75,4.12,3.5,2.88,3.62,2.88,3.0,4.25,4.12,2.12,4.0,3.75,3.25,3.38,5.0,3.75,2.12,4.12,3.25,3.5,4.0,2.5,3.12,4.12,3.0,3.12,3.25,3.0,3.5,2.25,2.75,2.12,2.62,3.0,2.25,3.62,3.12,3.12,3.0,2.0,2.88,3.62,3.25,2.88,3.12,2.38,3.88,1.88,2.62,2.75,3.0,2.88,3.12,1.5,3.12,3.5,2.5,2.62,2.25,2.88,3.5,2.88,2.88,3.12,2.0,3.0,2.5,3.5,3.88,3.38,3.12,2.0,4.38,3.62,4.0,2.75,1.5,3.5,2.88,1.75,2.88,4.5,4.38,3.0,3.12,3.12,2.75,2.62,3.38,3.25,2.5,3.5,2.75,2.75,3.0,2.62,3.62,3.88],"PSY_wellbeing":[2.5,2.62,3.31,3.44,3.62,2.94,3.62,2.5,2.81,3.44,2.62,2.94,3.25,1.94,2.62,4.19,2.44,3.06,2.81,3.25,3.0,2.69,3.94,2.38,3.81,3.0,2.38,3.5,3.5,2.38,3.38,3.5,3.0,2.94,2.94,4.12,3.19,4.19,3.62,3.25,4.12,2.69,3.56,3.31,4.0,4.0,3.62,2.94,2.94,3.25,3.25,3.62,2.5,4.06,3.44,3.44,2.88,3.12,3.25,4.75,2.81,2.88,4.19,3.62,4.06,3.62,3.06,3.38,2.94,3.0,3.69,3.06,3.5,3.31,2.56,3.19,3.44,4.12,3.19,3.0,2.94,3.69,4.19,3.06,3.31,4.5,3.62,2.31,2.31,3.31,3.31,3.25,3.44,3.19,3.0,3.25,3.81,3.0,3.25,3.75,2.75,3.38,3.12,2.44],"is_adult":[0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,0,1,1,0,1,1,0,1,1,0,1,0,0,0,1,1,1,1,0,0,0,1,1,0,0,1,0,1,0,1,0,0,1,0,0,1,1,0,1,1,1,1,1,0,1,0,1,1,0,0,1,1,1,1,1,0,0,0,1,0,1,1,0,0,0,0,0,1,0,0,0,0,0,1,0,1,1,0,0,0,0]},"s2_p2_items":[{"code":"2-1","label":"戶外自然活動頻率","group":"自然","mean":1.94,"sd":1.21,"neg":false},{"code":"2-2","label":"陽光空氣與安靜度","group":"自然","mean":3.41,"sd":0.95,"neg":false},{"code":"2-3","label":"日夜作息規律度","group":"自然","mean":3.46,"sd":1.25,"neg":false},{"code":"2-4","label":"獨立不受干擾空間","group":"空間","mean":3.54,"sd":1.51,"neg":false},{"code":"2-5","label":"房間書桌整齊度","group":"空間","mean":3.15,"sd":1.23,"neg":false},{"code":"2-6","label":"睡眠與工作區分離","group":"空間","mean":2.72,"sd":1.62,"neg":false},{"code":"2-7","label":"休閒螢幕使用時數","group":"數位(負)","mean":3.42,"sd":1.2,"neg":true},{"code":"2-8","label":"短影音vs長內容傾向","group":"數位(負)","mean":3.27,"sd":0.94,"neg":true},{"code":"2-9","label":"裝置通知干擾頻率","group":"數位(負)","mean":2.88,"sd":1.23,"neg":true},{"code":"2-10","label":"單一表現評價程度","group":"文化(負)","mean":3.05,"sd":1.12,"neg":true},{"code":"2-11","label":"自主與容錯空間","group":"文化","mean":3.59,"sd":1.06,"neg":false},{"code":"2-12","label":"接觸對象多元性","group":"文化","mean":3.64,"sd":0.97,"neg":false},{"code":"2-13","label":"家人親密相處氣氛","group":"支持","mean":3.71,"sd":1.03,"neg":false},{"code":"2-14","label":"困難時傾聽與協助","group":"支持","mean":3.58,"sd":1.1,"neg":false},{"code":"2-15","label":"親近對象尊重程度","group":"支持","mean":3.72,"sd":1.07,"neg":false}],"s2_p3_items":[{"code":"3-1","label":"記憶細節清晰","group":"正向特質","mean":3.23,"sd":1.14,"neg":false},{"code":"3-2","label":"轉頭忘事依賴提醒","group":"心理負荷","mean":3.06,"sd":1.25,"neg":true},{"code":"3-3","label":"靜心分析難題","group":"正向特質","mean":3.57,"sd":1.11,"neg":false},{"code":"3-4","label":"長文沒耐心看重點","group":"心理負荷","mean":2.98,"sd":1.27,"neg":true},{"code":"3-5","label":"新鮮感與快速適應","group":"正向特質","mean":3.52,"sd":1.08,"neg":false},{"code":"3-6","label":"緊張擔心不喜變化","group":"心理負荷","mean":3.42,"sd":1.27,"neg":true},{"code":"3-7","label":"情緒原因即時覺察","group":"正向特質","mean":3.53,"sd":1.08,"neg":false},{"code":"3-8","label":"習慣過日缺乏覺察","group":"心理負荷","mean":3.54,"sd":1.13,"neg":true},{"code":"3-9","label":"競爭成就重於助人","group":"心理負荷","mean":2.6,"sd":1.24,"neg":true},{"code":"3-10","label":"堅持正確立場","group":"正向特質","mean":3.35,"sd":1.09,"neg":false},{"code":"3-11","label":"同理共鳴他人情緒","group":"正向特質","mean":4.07,"sd":1.06,"neg":false},{"code":"3-12","label":"內心空洞少感動","group":"心理負荷","mean":2.95,"sd":1.3,"neg":true},{"code":"3-13","label":"兩位以上知心親友","group":"正向特質","mean":3.91,"sd":1.25,"neg":false},{"code":"3-14","label":"保持距離隱藏想法","group":"心理負荷","mean":3.41,"sd":1.24,"neg":true},{"code":"3-15","label":"群體歸屬被接納","group":"正向特質","mean":3.58,"sd":1.13,"neg":false},{"code":"3-16","label":"格格不入像外人","group":"心理負荷","mean":2.76,"sd":1.33,"neg":true}],"s2_reg":{"PSY_wellbeing":{"label":"整體心理健康","intercept":1.4951,"R2":0.452,"AdjR2":0.406,"F":9.8,"p":"< 0.0001","mean":3.252,"sd":0.532,"coefs":[{"key":"ENV_nature","label":"自然節律品質","B":0.1265,"SE":0.056,"beta":0.199,"ci_low":0.025,"ci_high":0.373,"t":2.27,"p":"0.025","sig":"*","vif":1.33},{"key":"ENV_space","label":"居住空間品質","B":-0.0495,"SE":0.05,"beta":-0.087,"ci_low":-0.263,"ci_high":0.089,"t":-0.99,"p":"0.327","sig":"ns","vif":1.36},{"key":"ENV_digital","label":"數位碎片負荷","B":-0.0682,"SE":0.058,"beta":-0.102,"ci_low":-0.274,"ci_high":0.07,"t":-1.18,"p":"0.243","sig":"ns","vif":1.3},{"key":"ENV_culture","label":"多元自主氛圍","B":0.22,"SE":0.062,"beta":0.304,"ci_low":0.133,"ci_high":0.475,"t":3.53,"p":"0.0006","sig":"***","vif":1.29},{"key":"ENV_support","label":"親密情感支持","B":0.1273,"SE":0.056,"beta":0.213,"ci_low":0.028,"ci_high":0.397,"t":2.29,"p":"0.024","sig":"*","vif":1.5},{"key":"age_ord","label":"年齡層（控制）","B":0.1141,"SE":0.028,"beta":0.344,"ci_low":0.178,"ci_high":0.51,"t":4.11,"p":"< 0.0001","sig":"***","vif":1.21},{"key":"sleep_ord","label":"每日睡眠（控制）","B":0.0433,"SE":0.044,"beta":0.083,"ci_low":-0.082,"ci_high":0.247,"t":1.0,"p":"0.322","sig":"ns","vif":1.19},{"key":"free_ord","label":"自由時間（控制）","B":0.001,"SE":0.051,"beta":0.002,"ci_low":-0.181,"ci_high":0.184,"t":0.02,"p":"0.985","sig":"ns","vif":1.47}]},"PSY_pos":{"label":"正向心理特質","intercept":0.9681,"R2":0.525,"AdjR2":0.485,"F":13.11,"p":"< 0.0001","mean":3.594,"sd":0.609,"coefs":[{"key":"ENV_nature","label":"自然節律品質","B":0.2032,"SE":0.059,"beta":0.279,"ci_low":0.117,"ci_high":0.441,"t":3.43,"p":"0.0009","sig":"***","vif":1.33},{"key":"ENV_space","label":"居住空間品質","B":-0.0083,"SE":0.054,"beta":-0.013,"ci_low":-0.177,"ci_high":0.151,"t":-0.15,"p":"0.877","sig":"ns","vif":1.36},{"key":"ENV_digital","label":"數位碎片負荷","B":0.0195,"SE":0.062,"beta":0.025,"ci_low":-0.135,"ci_high":0.185,"t":0.31,"p":"0.754","sig":"ns","vif":1.3},{"key":"ENV_culture","label":"多元自主氛圍","B":0.2453,"SE":0.066,"beta":0.296,"ci_low":0.137,"ci_high":0.455,"t":3.69,"p":"0.0004","sig":"***","vif":1.29},{"key":"ENV_support","label":"親密情感支持","B":0.1791,"SE":0.059,"beta":0.261,"ci_low":0.09,"ci_high":0.433,"t":3.02,"p":"0.003","sig":"**","vif":1.5},{"key":"age_ord","label":"年齡層（控制）","B":0.1199,"SE":0.03,"beta":0.316,"ci_low":0.161,"ci_high":0.47,"t":4.05,"p":"0.0001","sig":"***","vif":1.21},{"key":"sleep_ord","label":"每日睡眠（控制）","B":0.053,"SE":0.046,"beta":0.088,"ci_low":-0.065,"ci_high":0.241,"t":1.14,"p":"0.257","sig":"ns","vif":1.19},{"key":"free_ord","label":"自由時間（控制）","B":-0.0299,"SE":0.054,"beta":-0.047,"ci_low":-0.217,"ci_high":0.123,"t":-0.55,"p":"0.584","sig":"ns","vif":1.47}]},"PSY_load":{"label":"心理負荷／疏離","intercept":3.9778,"R2":0.197,"AdjR2":0.13,"F":2.92,"p":"0.006","mean":3.09,"sd":0.678,"coefs":[{"key":"ENV_nature","label":"自然節律品質","B":-0.0497,"SE":0.086,"beta":-0.061,"ci_low":-0.272,"ci_high":0.149,"t":-0.58,"p":"0.564","sig":"ns","vif":1.33},{"key":"ENV_space","label":"居住空間品質","B":0.0908,"SE":0.078,"beta":0.126,"ci_low":-0.087,"ci_high":0.338,"t":1.17,"p":"0.245","sig":"ns","vif":1.36},{"key":"ENV_digital","label":"數位碎片負荷","B":0.1559,"SE":0.09,"beta":0.182,"ci_low":-0.026,"ci_high":0.391,"t":1.74,"p":"0.085","sig":"†","vif":1.3},{"key":"ENV_culture","label":"多元自主氛圍","B":-0.1947,"SE":0.096,"beta":-0.211,"ci_low":-0.418,"ci_high":-0.004,"t":-2.03,"p":"0.046","sig":"*","vif":1.29},{"key":"ENV_support","label":"親密情感支持","B":-0.0754,"SE":0.086,"beta":-0.099,"ci_low":-0.322,"ci_high":0.124,"t":-0.88,"p":"0.381","sig":"ns","vif":1.5},{"key":"age_ord","label":"年齡層（控制）","B":-0.1083,"SE":0.043,"beta":-0.256,"ci_low":-0.457,"ci_high":-0.055,"t":-2.53,"p":"0.013","sig":"*","vif":1.21},{"key":"sleep_ord","label":"每日睡眠（控制）","B":-0.0337,"SE":0.067,"beta":-0.05,"ci_low":-0.25,"ci_high":0.149,"t":-0.5,"p":"0.617","sig":"ns","vif":1.19},{"key":"free_ord","label":"自由時間（控制）","B":-0.0318,"SE":0.079,"beta":-0.045,"ci_low":-0.266,"ci_high":0.176,"t":-0.4,"p":"0.687","sig":"ns","vif":1.47}]}},"s2_means":{"ENV_nature":2.94,"ENV_space":3.14,"ENV_digital":3.19,"ENV_culture":3.39,"ENV_support":3.67,"age_ord":4.01,"sleep_ord":1.94,"free_ord":2.71},"s2_groups":{"age":{"title":"年齡層比較（青少年 18歲以下 vs 成年人 19歲以上）","series":["青少年 (n=59)","成年人 (n=45)"],"rows":[{"dim":"整體心理健康","g1":3.07,"g2":3.49,"stat":"d = -0.86","p":"< 0.0001","sig":true},{"dim":"正向特質","g1":3.39,"g2":3.86,"stat":"d = -0.83","p":"< 0.0001","sig":true},{"dim":"心理負荷","g1":3.25,"g2":2.88,"stat":"d = +0.59","p":"0.003","sig":true},{"dim":"價值自主","g1":3.12,"g2":3.71,"stat":"d = -0.71","p":"0.0006","sig":true},{"dim":"情感共鳴","g1":3.32,"g2":3.87,"stat":"d = -0.69","p":"0.0008","sig":true},{"dim":"性格適應","g1":2.81,"g2":3.37,"stat":"d = -0.60","p":"0.003","sig":true},{"dim":"認知專注","g1":3.1,"g2":3.54,"stat":"d = -0.52","p":"0.010","sig":true},{"dim":"社會歸屬","g1":3.22,"g2":3.66,"stat":"d = -0.40","p":"0.045","sig":true},{"dim":"人際信任","g1":3.14,"g2":3.39,"stat":"d = -0.26","p":"0.192","sig":false},{"dim":"記憶力","g1":2.97,"g2":3.23,"stat":"d = -0.26","p":"0.186","sig":false},{"dim":"自我覺察","g1":2.86,"g2":3.17,"stat":"d = -0.39","p":"0.057","sig":false}]},"sleep":{"title":"每日睡眠時數比較（6小時內 vs 6–7小時 vs 7小時以上）","series":["6小時內 (n=42)","6–7小時 (n=37)","7小時以上 (n=25)"],"rows":[{"dim":"整體心理健康","g1":3.13,"g2":3.31,"g3":3.37,"stat":"F=1.88, ρ=+0.19","p":"0.157","sig":false},{"dim":"正向特質","g1":3.46,"g2":3.67,"g3":3.69,"stat":"F=1.62, ρ=+0.17","p":"0.203","sig":false},{"dim":"心理負荷","g1":3.2,"g2":3.05,"g3":2.96,"stat":"F=1.03, ρ=-0.16","p":"0.359","sig":false},{"dim":"價值自主","g1":3.23,"g2":3.26,"g3":3.8,"stat":"F=4.07, ρ=+0.22","p":"0.020","sig":true},{"dim":"情感共鳴","g1":3.37,"g2":3.74,"g3":3.6,"stat":"F=2.09, ρ=+0.14","p":"0.128","sig":false},{"dim":"性格適應","g1":3.01,"g2":2.93,"g3":3.28,"stat":"F=1.00, ρ=+0.09","p":"0.372","sig":false},{"dim":"認知專注","g1":3.26,"g2":3.3,"g3":3.34,"stat":"F=0.06, ρ=+0.03","p":"0.942","sig":false},{"dim":"社會歸屬","g1":3.14,"g2":3.73,"g3":3.38,"stat":"F=2.90, ρ=+0.12","p":"0.060","sig":false},{"dim":"人際信任","g1":3.13,"g2":3.34,"g3":3.32,"stat":"F=0.54, ρ=+0.12","p":"0.582","sig":false},{"dim":"記憶力","g1":2.88,"g2":3.19,"g3":3.28,"stat":"F=1.57, ρ=+0.16","p":"0.213","sig":false},{"dim":"自我覺察","g1":3.04,"g2":3.0,"g3":2.92,"stat":"F=0.18, ρ=-0.05","p":"0.839","sig":false}]},"gender":{"title":"性別比較（女性 vs 男性）","series":["女性 (n=70)","男性 (n=30)"],"rows":[{"dim":"整體心理健康","g1":3.2,"g2":3.38,"stat":"d = -0.34","p":"0.113","sig":false},{"dim":"正向特質","g1":3.57,"g2":3.7,"stat":"d = -0.21","p":"0.335","sig":false},{"dim":"心理負荷","g1":3.17,"g2":2.94,"stat":"d = +0.35","p":"0.090","sig":false},{"dim":"價值自主","g1":3.29,"g2":3.55,"stat":"d = -0.29","p":"0.197","sig":false},{"dim":"情感共鳴","g1":3.56,"g2":3.53,"stat":"d = +0.03","p":"0.898","sig":false},{"dim":"性格適應","g1":3.04,"g2":3.18,"stat":"d = -0.16","p":"0.454","sig":false},{"dim":"認知專注","g1":3.22,"g2":3.42,"stat":"d = -0.21","p":"0.346","sig":false},{"dim":"社會歸屬","g1":3.31,"g2":3.7,"stat":"d = -0.36","p":"0.088","sig":false},{"dim":"人際信任","g1":3.22,"g2":3.33,"stat":"d = -0.12","p":"0.540","sig":false},{"dim":"記憶力","g1":3.02,"g2":3.22,"stat":"d = -0.20","p":"0.342","sig":false},{"dim":"自我覺察","g1":2.96,"g2":3.1,"stat":"d = -0.19","p":"0.385","sig":false}]},"tenure":{"title":"環境持續年資比較（3年內 vs 3–10年 vs 10年以上）","series":["未滿3年 (n=30)","3–10年 (n=35)","10年以上 (n=39)"],"rows":[{"dim":"整體心理健康","g1":3.1,"g2":3.26,"g3":3.36,"stat":"ρ=+0.22","p":"0.023","sig":true},{"dim":"正向特質","g1":3.44,"g2":3.6,"g3":3.71,"stat":"ρ=+0.16","p":"0.108","sig":false},{"dim":"心理負荷","g1":3.25,"g2":3.08,"g3":2.98,"stat":"ρ=-0.22","p":"0.025","sig":true},{"dim":"價值自主","g1":3.2,"g2":3.39,"g3":3.5,"stat":"ρ=+0.16","p":"0.102","sig":false},{"dim":"情感共鳴","g1":3.27,"g2":3.69,"g3":3.67,"stat":"ρ=+0.18","p":"0.066","sig":false},{"dim":"性格適應","g1":3.03,"g2":2.9,"g3":3.19,"stat":"ρ=+0.07","p":"0.463","sig":false},{"dim":"認知專注","g1":3.23,"g2":3.44,"g3":3.21,"stat":"ρ=-0.02","p":"0.844","sig":false},{"dim":"社會歸屬","g1":2.95,"g2":3.54,"g3":3.64,"stat":"ρ=+0.24","p":"0.015","sig":true},{"dim":"人際信任","g1":3.0,"g2":3.23,"g3":3.46,"stat":"ρ=+0.21","p":"0.035","sig":true},{"dim":"記憶力","g1":3.02,"g2":2.94,"g3":3.27,"stat":"ρ=+0.10","p":"0.336","sig":false},{"dim":"自我覺察","g1":3.07,"g2":2.96,"g3":2.97,"stat":"ρ=-0.02","p":"0.870","sig":false}]}},"cross8":[{"id":"memory","zh":"人生記憶","en":"Memory","qid":"Q3","no_a":19.8,"no_b":50.9,"no_max":50.9,"r2":14.1,"reg_p":".010","driver":"自然節律 (r = +.301**)","quad":"象限 IV：內在自我核心層","color":"#DC2626","mech":"戶外自然活動（r=+.367）與日夜作息規律（r=+.332）直接強化記憶細節清晰度。","insight":"全卷唯一過半（50.9%）在「替換」後宣告原個體消亡的維度，但現實中具中高度內生穩定性。"},{"id":"consciousness","zh":"主觀意識","en":"Consciousness","qid":"Q6","no_a":8.6,"no_b":44.8,"no_max":44.8,"r2":7.1,"reg_p":".199 (ns)","driver":"親密支持 (r = +.218*)","quad":"象限 IV：內在自我核心層","color":"#DC2626","mech":"五大生活環境聯合解釋力為全卷最低且未達顯著（R² = 7.1%），顯示第一人稱自我覺察最仰賴內在修練。","insight":"中斷重啟（91.4%）與主體替換（55.2%）落差達全卷最大（-36.2 pp），是自我存在的終極底線。"},{"id":"social","zh":"社會身份／歸屬","en":"Social Identity","qid":"Q10","no_a":22.4,"no_b":25.0,"no_max":25.0,"r2":28.3,"reg_p":"< .0001","driver":"親密支持 (r = +.411***)、自然、文化","quad":"象限 II：社會生態塑形層","color":"#1B365D","mech":"受自然節律、多元自主與親密支持三重獨立顯著預測，且與家人親密氣氛（r=+.478）高度相關。","insight":"全卷環境可塑性最高（R² = 28.3%）之維度；在問卷一亦因制度產權驗證而有 25% 否定門檻。"},{"id":"emotion","zh":"情感共鳴","en":"Emotions","qid":"Q8","no_a":10.3,"no_b":14.7,"no_max":14.7,"r2":25.7,"reg_p":"< .0001","driver":"親密情感支持 (r = +.492***)","quad":"象限 II：社會生態塑形層","color":"#0F766E","mech":"「困難時有人傾聽與協助（P2-14）」與「同理共鳴他人情緒（P3-11）」達全卷最強單題相關（r = +.546）。","insight":"單獨變動不致抹煞個體身分（僅 10–15% 否定），卻是現實中最深度受親密關係滋養的幸福核心。"},{"id":"relations","zh":"人際關係","en":"Relationships","qid":"Q9","no_a":10.3,"no_b":12.1,"no_max":12.1,"r2":19.0,"reg_p":".0008","driver":"親密情感支持 (r = +.388***)","quad":"象限 II：社會生態塑形層","color":"#0F766E","mech":"親密支持（β = +.337）與環境持續年資（ρ = +.207）共同鞏固深度信任關係與知心親友網絡。","insight":"大眾普遍認為人際斷裂或替換不改變「我是誰」（88–90% 仍認同），但在現實中高度依賴穩定支持環境。"},{"id":"personality","zh":"性格適應","en":"Personality","qid":"Q5","no_a":12.1,"no_b":12.9,"no_max":12.9,"r2":18.9,"reg_p":".0009","driver":"多元自主氛圍 (r = +.371***)","quad":"象限 II：社會生態塑形層","color":"#0F766E","mech":"接觸多元人群（P2-12）直接提升快速適應力（r=+.380）；單一表現評價（P2-10）則助長焦慮抗拒變化（r=+.272）。","insight":"環境文化與多元接觸比多數人想像中更能塑形性格彈性與對變化的開放度（β = +.406***）。"},{"id":"values","zh":"核心價值觀","en":"Core Values","qid":"Q7","no_a":18.1,"no_b":15.5,"no_max":18.1,"r2":15.4,"reg_p":".005","driver":"多元自主 (r = +.347**) ＋ 年齡與睡眠","quad":"象限 III：特定誘因干預區","color":"#7C3AED","mech":"容錯與自主空間（P2-11）直接培養堅持正確立場（r=+.379），且睡眠 7 小時以上組顯著更高（p=.020）。","insight":"價值自主同時仰賴包容環境、充足睡眠與年齡成熟度（β = +.341***）。"},{"id":"cognition","zh":"認知專注","en":"Cognition","qid":"Q4","no_a":16.4,"no_b":16.4,"no_max":16.4,"r2":13.2,"reg_p":".015","driver":"數位碎片負荷 (r = -.343**)","quad":"象限 III：特定誘因干預區","color":"#D97706","mech":"幾乎專一地受數位碎片負荷負向影響（β = -.327**），短影音偏好與長文沒耐心直接相關（r = +.347）。","insight":"減少通知干擾與短影音滑動，是提升現代學生與上班族深度思考力最精準的槓桿。"}]};
+
+// =========================================================================
+// STATE & UTILITIES
+// =========================================================================
+let state = {
+  s1Cohort: 'all',
+  s1Sort: 'diff',
+  corrRow: 5,
+  corrCol: 10,
+  itemPart: 'p2',
+  itemSortAsc: false,
+  s2Group: 'age',
+  forestModel: 'PSY_wellbeing',
+  selectedCross: 'memory',
+  activeTable: 's1',
+  sortCol: null,
+  sortDir: 1
+};
+
+const tip = document.getElementById('tooltip');
+function showTip(evt, html) {
+  tip.innerHTML = html;
+  tip.style.display = 'block';
+  moveTip(evt);
+}
+function moveTip(evt) {
+  const pad = 14;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + 295 > window.innerWidth) x = evt.clientX - 295;
+  if (y + 160 > window.innerHeight) y = evt.clientY - 140;
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('btnTheme').textContent = next === 'dark' ? '☀️ 日間模式' : '🌙 深色模式';
+  // Re-render SVG charts so ink colors match theme
+  renderAll();
+}
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// =========================================================================
+// 1. DEMOGRAPHICS INTERACTIVE SVG
+// =========================================================================
+let currentDemoMode = 'age';
+function renderDemoChart(mode, btn) {
+  currentDemoMode = mode;
+  if (btn) {
+    document.querySelectorAll('#demoTabs .pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const box = document.getElementById('demoChartBox');
+  const titleEl = document.getElementById('demoChartTitle');
+  const tagEl = document.getElementById('demoChartTag');
+  const ink = cssVar('--ink'), muted = cssVar('--muted'), border = cssVar('--border');
+
+  if (mode === 'age') {
+    titleEl.textContent = '雙問卷年齡層分佈比較（%）';
+    tagEl.textContent = '高中生 × 41–60 歲雙峰結構';
+    tagEl.className = 'badge b-sig';
+    const L = DATA.demo.age_labels, p1 = DATA.demo.s1_age_pct, p2 = DATA.demo.s2_age_pct;
+    const n1 = DATA.demo.s1_age_n, n2 = DATA.demo.s2_age_n;
+    const W = 680, H = 310, ml = 46, mr = 18, mt = 32, mb = 52;
+    const cw = W - ml - mr, ch = H - mt - mb;
+    const gw = cw / L.length;
+    let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+    [0, 20, 40, 60].forEach(v => {
+      const y = mt + ch - (v / 68) * ch;
+      svg += `<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="${border}" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${muted}">${v}%</text>`;
+    });
+    L.forEach((lbl, i) => {
+      const gx = ml + i * gw + gw * 0.14;
+      const bw = gw * 0.34;
+      const h1 = (p1[i] / 68) * ch, h2 = (p2[i] / 68) * ch;
+      const y1 = mt + ch - h1, y2 = mt + ch - h2;
+      svg += `<rect x="${gx}" y="${y1}" width="${bw}" height="${h1}" rx="4" fill="#1B365D" style="cursor:pointer"
+        onmousemove="showTip(event,'<strong>${lbl}</strong><br>問卷一：${n1[i]} 人 (${p1[i]}%)<br>問卷二：${n2[i]} 人 (${p2[i]}%)')" onmouseleave="hideTip()"/>`;
+      svg += `<rect x="${gx+bw+3}" y="${y2}" width="${bw}" height="${h2}" rx="4" fill="#0F766E" style="cursor:pointer"
+        onmousemove="showTip(event,'<strong>${lbl}</strong><br>問卷一：${n1[i]} 人 (${p1[i]}%)<br>問卷二：${n2[i]} 人 (${p2[i]}%)')" onmouseleave="hideTip()"/>`;
+      if (p1[i] >= 4) svg += `<text x="${gx+bw/2}" y="${y1-5}" text-anchor="middle" font-size="10" font-weight="700" fill="${ink}">${p1[i]}%</text>`;
+      if (p2[i] >= 4) svg += `<text x="${gx+bw*1.5+3}" y="${y2-5}" text-anchor="middle" font-size="10" font-weight="700" fill="#0F766E">${p2[i]}%</text>`;
+      svg += `<text x="${gx+bw+1}" y="${H-mb+18}" text-anchor="middle" font-size="10.8" fill="${ink}">${lbl}</text>`;
+    });
+    svg += `<rect x="${W-215}" y="8" width="11" height="11" rx="2" fill="#1B365D"/><text x="${W-200}" y="18" font-size="11.5" fill="${ink}">問卷一 (n=115)</text>`;
+    svg += `<rect x="${W-105}" y="8" width="11" height="11" rx="2" fill="#0F766E"/><text x="${W-90}" y="18" font-size="11.5" fill="${ink}">問卷二 (n=104)</text>`;
+    svg += `</svg>`;
+    box.innerHTML = svg;
+  } else if (mode === 'sleep') {
+    titleEl.textContent = '問卷二：每日平均睡眠時數分佈（N = 104）';
+    tagEl.textContent = '警訊：76.0% 睡眠 7 小時以下';
+    tagEl.className = 'badge b-red';
+    const L = DATA.demo.sleep_labels, N = DATA.demo.sleep_n;
+    const cols = ['#DC2626', '#D97706', '#0F766E', '#059669', '#2563EB'];
+    const W = 680, H = 310, ml = 46, mr = 20, mt = 30, mb = 44;
+    const cw = W - ml - mr, ch = H - mt - mb;
+    const gw = cw / L.length;
+    let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+    [0, 15, 30, 45].forEach(v => {
+      const y = mt + ch - (v / 48) * ch;
+      svg += `<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="${border}" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${muted}">${v}%</text>`;
+    });
+    L.forEach((lbl, i) => {
+      const pct = +(N[i] / 104 * 100).toFixed(1);
+      const bw = gw * 0.52, x = ml + i * gw + (gw - bw)/2;
+      const h = (pct / 48) * ch, y = mt + ch - h;
+      svg += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${cols[i]}" style="cursor:pointer"
+        onmousemove="showTip(event,'<strong>每日睡眠：${lbl}</strong><br>人數：${N[i]} 人 (${pct}%)')" onmouseleave="hideTip()"/>`;
+      svg += `<text x="${x+bw/2}" y="${y-7}" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">${pct}% (${N[i]})</text>`;
+      svg += `<text x="${x+bw/2}" y="${H-mb+20}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">${lbl}</text>`;
+    });
+    svg += `</svg>`;
+    box.innerHTML = svg;
+  } else {
+    titleEl.textContent = '問卷二：目前居住與生活環境持續年資（N = 104）';
+    tagEl.textContent = '年資越久心理健康越高 ρ=+.223*';
+    tagEl.className = 'badge b-sig';
+    const L = DATA.demo.tenure_labels, N = DATA.demo.tenure_n;
+    const cols = ['#94A3B8', '#64748B', '#3B82F6', '#0F766E', '#1B365D'];
+    const W = 680, H = 310, ml = 88, mr = 64, mt = 18, mb = 30;
+    const cw = W - ml - mr, ch = H - mt - mb, rh = ch / L.length;
+    let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+    L.forEach((lbl, i) => {
+      const idx = L.length - 1 - i;
+      const pct = +(N[idx] / 104 * 100).toFixed(1);
+      const y = mt + i * rh + rh * 0.2, bh = rh * 0.58;
+      const bw = (pct / 44) * cw;
+      svg += `<text x="${ml-10}" y="${y+bh/2+4}" text-anchor="end" font-size="12" font-weight="700" fill="${ink}">${L[idx]}</text>`;
+      svg += `<rect x="${ml}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${cols[idx]}" style="cursor:pointer"
+        onmousemove="showTip(event,'<strong>${L[idx]}</strong><br>人數：${N[idx]} 人 (${pct}%)')" onmouseleave="hideTip()"/>`;
+      svg += `<text x="${ml+bw+8}" y="${y+bh/2+4}" font-size="12" font-weight="700" fill="${ink}">${pct}% (n=${N[idx]})</text>`;
+    });
+    svg += `</svg>`;
+    box.innerHTML = svg;
+  }
+}
+
+// =========================================================================
+// 2. SURVEY 1 INTERACTIVE STUDIO
+// =========================================================================
+function setS1Cohort(cid, btn) {
+  state.s1Cohort = cid;
+  if (btn) {
+    document.querySelectorAll('#s1CohortBar .pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderS1All();
+  if (state.activeTable === 's1') renderFullTable();
+}
+
+function setS1Sort(mode, btn) {
+  state.s1Sort = mode;
+  document.querySelectorAll('#btnSortDiff,#btnSortQid,#btnSortB').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderS1Dumbbell();
+}
+
+function renderS1All() {
+  const c = DATA.s1_cohorts[state.s1Cohort];
+  const q3b = c.items.Q3B, q6b = c.items.Q6B, q2a = c.items.Q2A, q2b = c.items.Q2B;
+  document.getElementById('s1CohortSummary').innerHTML =
+    `<strong>目前檢視族群：${c.label}（n = ${c.n}）</strong>｜20 題身分寬容度平均 <strong>${c.tol_mean} ± ${c.tol_sd}</strong> / 20 分｜` +
+    `心理移轉 Q2-B：<strong>${q2b.pct}%</strong> vs 僅留肉體 Q2-A：<strong>${q2a.pct}%</strong>｜` +
+    `記憶替換 Q3-B 認同率：<strong>${q3b.pct}%</strong>（否定 ${q3b.no_pct}%）｜意識替換 Q6-B 認同率：<strong>${q6b.pct}%</strong>（否定 ${q6b.no_pct}%）`;
+  renderS1Dumbbell();
+  renderS1Q1();
+  renderS1Q2();
+}
+
+function renderS1Dumbbell() {
+  const c = DATA.s1_cohorts[state.s1Cohort];
+  const rows = [...c.paired];
+  if (state.s1Sort === 'diff') rows.sort((a, b) => a.diff - b.diff);
+  else if (state.s1Sort === 'b') rows.sort((a, b) => a.pb - b.pb);
+  const W = 980, H = 370, ml = 128, mr = 148, mt = 32, mb = 38;
+  const cw = W - ml - mr, ch = H - mt - mb, rh = ch / rows.length;
+  const ink = cssVar('--ink'), muted = cssVar('--muted'), border = cssVar('--border');
+  const sx = v => ml + (v / 100) * cw;
+
+  let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+  [0, 25, 50, 75, 100].forEach(v => {
+    const x = sx(v);
+    const is50 = v === 50;
+    svg += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-mb}" stroke="${is50 ? '#DC2626' : border}" stroke-dasharray="${is50 ? '5,4' : '2,3'}" stroke-width="${is50 ? 1.5 : 1}"/>`;
+    svg += `<text x="${x}" y="${H-mb+18}" text-anchor="middle" font-size="11" font-weight="${is50?'800':'500'}" fill="${is50 ? '#DC2626' : muted}">${v}%</text>`;
+  });
+  // Legend
+  svg += `<circle cx="${ml+10}" cy="13" r="6" fill="#1B365D"/><text x="${ml+22}" y="17" font-size="11.5" font-weight="700" fill="${ink}">狀況 A：完全消失／中斷</text>`;
+  svg += `<polygon points="${ml+185},7 ${ml+192},13 ${ml+185},19 ${ml+178},13" fill="#DC2626"/><text x="${ml+199}" y="17" font-size="11.5" font-weight="700" fill="${ink}">狀況 B：完全替換（紅底＝Holm 校正顯著）</text>`;
+
+  rows.forEach((r, i) => {
+    const y = mt + i * rh + rh / 2;
+    const xa = sx(r.pa), xb = sx(r.pb);
+    const tipHtml = `<strong>${r.qid} ${r.zh}</strong><br>狀況 A (消失)：${r.pa}%<br>狀況 B (替換)：${r.pb}%<br>差異 (B - A)：${r.diff > 0 ? '+' : ''}${r.diff} pp<br>配對轉換：A是B否 ${r.b10} 人｜A否B是 ${r.c01} 人<br>McNemar p = ${r.p_str}（Holm: ${r.p_holm}）`;
+    if (r.sig) {
+      svg += `<rect x="${ml}" y="${y-rh*0.42}" width="${cw}" height="${rh*0.84}" rx="6" fill="rgba(220,38,38,0.08)"/>`;
+    }
+    svg += `<text x="${ml-10}" y="${y+4}" text-anchor="end" font-size="12.5" font-weight="800" fill="${r.sig ? '#DC2626' : ink}">${r.qid} ${r.zh}</text>`;
+    svg += `<line x1="${xb}" x2="${xa}" y1="${y}" y2="${y}" stroke="${r.sig ? '#DC2626' : '#94A3B8'}" stroke-width="${r.sig ? 4 : 2.5}" style="cursor:pointer" onmousemove="showTip(event,'${tipHtml}')" onmouseleave="hideTip()"/>`;
+    svg += `<circle cx="${xa}" cy="${y}" r="7.5" fill="#1B365D" stroke="#FFFFFF" stroke-width="1.5" style="cursor:pointer" onmousemove="showTip(event,'${tipHtml}')" onmouseleave="hideTip()"/>`;
+    svg += `<polygon points="${xb},${y-8} ${xb+8},${y} ${xb},${y+8} ${xb-8},${y}" fill="${r.sig ? '#DC2626' : '#D97706'}" stroke="#FFFFFF" stroke-width="1.5" style="cursor:pointer" onmousemove="showTip(event,'${tipHtml}')" onmouseleave="hideTip()"/>`;
+    const diffTxt = `${r.diff > 0 ? '+' : ''}${r.diff.toFixed(1)} pp ${r.sig ? '★' : 'ns'}`;
+    svg += `<text x="${W-mr+10}" y="${y+4}" font-size="11.5" font-weight="800" fill="${r.sig ? '#DC2626' : muted}">A:${r.pa.toFixed(0)}% → B:${r.pb.toFixed(0)}% (${diffTxt})</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('s1DumbbellBox').innerHTML = svg;
+}
+
+function renderS1Q1() {
+  const c = DATA.s1_cohorts[state.s1Cohort];
+  const keepPct = c.items.Q1B.no_pct;
+  document.getElementById('q1bBadge').textContent = `Q1-B 拒絕合併：${keepPct}%`;
+  const rows = c.q1_reasons;
+  const maxN = Math.max(...rows.map(r => r.n), 1);
+  const cols = ['#475569', '#0F766E', '#DC2626', '#2563EB', '#7C3AED', '#D97706'];
+  const W = 520, H = 265, ml = 158, mr = 115, mt = 14, mb = 18;
+  const cw = W - ml - mr, ch = H - mt - mb, rh = ch / rows.length;
+  const ink = cssVar('--ink'), muted = cssVar('--muted');
+
+  let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+  rows.forEach((r, i) => {
+    const y = mt + i * rh + rh * 0.18, bh = rh * 0.62;
+    const bw = (r.n / maxN) * cw;
+    const tipHtml = `<strong>${r.label}</strong><br>人數：${r.n} 人 (${r.pct}%)<br>該組在 Q1-B 願意合併領十億比例：<strong>${r.merge_pct}%</strong>`;
+    svg += `<text x="${ml-8}" y="${y+bh/2+4}" text-anchor="end" font-size="11.2" font-weight="700" fill="${ink}">${r.label}</text>`;
+    svg += `<rect x="${ml}" y="${y}" width="${Math.max(bw, 2)}" height="${bh}" rx="5" fill="${cols[i]}" style="cursor:pointer" onmousemove="showTip(event,'${tipHtml}')" onmouseleave="hideTip()"/>`;
+    svg += `<text x="${ml+bw+6}" y="${y+bh/2+4}" font-size="11" font-weight="700" fill="${r.key==='same_self' ? '#DC2626' : muted}">${r.n}人 (${r.pct}%)｜合併${r.merge_pct}%</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('s1Q1Box').innerHTML = svg;
+}
+
+function renderS1Q2() {
+  const c = DATA.s1_cohorts[state.s1Cohort];
+  const q = c.q2_quad, n = c.n || 1;
+  const p = v => (v / n * 100).toFixed(1) + '%';
+  document.getElementById('q2MindBadge').textContent = `心理 ${c.items.Q2B.pct}% vs 肉體 ${c.items.Q2A.pct}%`;
+  const cells = [
+    { name: '心理優先型', sub: '僅 Q2-B 心理移轉 = Yes', val: q.mind_only, col: '#0F766E', bg: 'rgba(15,118,110,0.1)' },
+    { name: '雙重充分型', sub: '肉體或心理任一皆可', val: q.both_yes, col: '#2563EB', bg: 'rgba(37,99,235,0.1)' },
+    { name: '雙重必要型', sub: '肉體與心理缺一不可', val: q.both_no, col: '#64748B', bg: 'rgba(100,116,139,0.1)' },
+    { name: '肉體優先型', sub: '僅 Q2-A 肉體保留 = Yes', val: q.body_only, col: '#D97706', bg: 'rgba(217,119,6,0.1)' },
+  ];
+  document.getElementById('s1Q2Grid').innerHTML = cells.map(x => `
+    <div class="quad-cell" style="border-color:${x.col}; background:${x.bg}">
+      <div class="q-name">${x.name}</div>
+      <div class="q-num" style="color:${x.col}">${x.val} 人 (${p(x.val)})</div>
+      <div class="q-desc">${x.sub}</div>
+    </div>`).join('');
+  document.getElementById('s1Q11Note').innerHTML =
+    `<strong>Q11 充分性對照：</strong>僅保留記憶 Q11-A 認同率 <strong>${c.items.Q11A.pct}%</strong> vs 僅保留身體 Q11-B <strong>${c.items.Q11B.pct}%</strong>（全體 McNemar p = .0011；Q2-A 與 Q11-B 重測一致性 κ = 0.252，顯示純肉體處於直覺模糊邊界）。`;
+}
+
+// =========================================================================
+// 3. SURVEY 2 INTERACTIVE HEATMAP & LIVE SCATTER PLOT
+// =========================================================================
+function corrColor(r) {
+  const a = Math.min(Math.abs(r) / 0.62, 1);
+  if (r >= 0) {
+    const alpha = 0.08 + a * 0.78;
+    return { bg: `rgba(15, 118, 110, ${alpha.toFixed(2)})`, fg: a > 0.48 ? '#FFFFFF' : cssVar('--ink') };
+  } else {
+    const alpha = 0.08 + a * 0.78;
+    return { bg: `rgba(220, 38, 38, ${alpha.toFixed(2)})`, fg: a > 0.48 ? '#FFFFFF' : cssVar('--ink') };
+  }
+}
+
+function renderS2Heatmap() {
+  const envs = DATA.s2_env_meta, psys = DATA.s2_psy_meta;
+  const R = DATA.s2_corr.r, Q = DATA.s2_corr.q_num, QS = DATA.s2_corr.q, RH = DATA.s2_corr.rho;
+  let html = `<table class="hm-table"><thead><tr><th></th>`;
+  psys.forEach((p, j) => {
+    const sep = j === 8 ? 'border-left:2px solid var(--navy);' : '';
+    html += `<th style="${sep}">${p.label.replace('總分','').replace('心理','')}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+  envs.forEach((e, i) => {
+    const topSep = i === 5 ? 'border-top:2px solid var(--navy);padding-top:6px;' : '';
+    html += `<tr><th class="row-h" style="${topSep}">${e.label.replace(' (負向)','(負)')}</th>`;
+    psys.forEach((p, j) => {
+      const r = R[i][j], q = Q[i][j];
+      const star = q < 0.001 ? '***' : (q < 0.01 ? '**' : (q < 0.05 ? '*' : ''));
+      const c = corrColor(r);
+      const sel = (i === state.corrRow && j === state.corrCol) ? 'selected' : '';
+      const tipHtml = `<strong>${e.label} × ${p.label}</strong><br>Pearson r = ${r > 0 ? '+' : ''}${r.toFixed(3)}<br>Spearman ρ = ${RH[i][j] > 0 ? '+' : ''}${RH[i][j].toFixed(3)}<br>BH-FDR q = ${QS[i][j]}<br><em>點擊查看實測散佈圖</em>`;
+      html += `<td style="${topSep}"><div class="hm-cell ${sel}" style="background:${c.bg};color:${c.fg}" onclick="selectCorrCell(${i},${j})" onmousemove="showTip(event,'${tipHtml}')" onmouseleave="hideTip()">${r > 0 ? '+' : ''}${r.toFixed(2)}<span class="hm-star">${star || '&nbsp;'}</span></div></td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('s2HeatmapBox').innerHTML = html;
+}
+
+function selectCorrCell(i, j) {
+  state.corrRow = i; state.corrCol = j;
+  renderS2Heatmap();
+  renderS2Scatter();
+}
+
+function renderS2Scatter() {
+  const i = state.corrRow, j = state.corrCol;
+  const e = DATA.s2_env_meta[i], p = DATA.s2_psy_meta[j];
+  const xs = DATA.s2_points[e.key], ys = DATA.s2_points[p.key], ad = DATA.s2_points.is_adult;
+  const r = DATA.s2_corr.r[i][j], rho = DATA.s2_corr.rho[i][j], pstr = DATA.s2_corr.p[i][j], qstr = DATA.s2_corr.q[i][j];
+
+  document.getElementById('scatterTitle').textContent = `${e.label} × ${p.label}`;
+  const b = document.getElementById('scatterStatBadge');
+  b.textContent = `r = ${r > 0 ? '+' : ''}${r.toFixed(3)}`;
+  b.className = 'badge ' + (DATA.s2_corr.q_num[i][j] < 0.05 ? (r >= 0 ? 'b-sig' : 'b-red') : 'b-ns');
+  document.getElementById('scatterMeta').innerHTML = `Pearson <strong>r = ${r > 0 ? '+' : ''}${r.toFixed(3)}</strong> (p = ${pstr}, FDR q = ${qstr}) ｜ Spearman <strong>ρ = ${rho > 0 ? '+' : ''}${rho.toFixed(3)}</strong>`;
+
+  // Compute OLS line
+  const n = xs.length;
+  const mx = xs.reduce((a,b)=>a+b,0)/n, my = ys.reduce((a,b)=>a+b,0)/n;
+  let num = 0, den = 0;
+  for (let k=0; k<n; k++) { num += (xs[k]-mx)*(ys[k]-my); den += (xs[k]-mx)**2; }
+  const slope = den ? num / den : 0, intercept = my - slope * mx;
+
+  const W = 450, H = 315, ml = 46, mr = 18, mt = 18, mb = 44;
+  const cw = W - ml - mr, ch = H - mt - mb;
+  const sx = v => ml + ((v - 0.8) / 4.4) * cw;
+  const sy = v => mt + ch - ((v - 0.8) / 4.4) * ch;
+  const ink = cssVar('--ink'), muted = cssVar('--muted'), border = cssVar('--border');
+
+  let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+  [1, 2, 3, 4, 5].forEach(v => {
+    const x = sx(v), y = sy(v);
+    svg += `<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="${border}" stroke-dasharray="2,3"/>`;
+    svg += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-mb}" stroke="${border}" stroke-dasharray="2,3"/>`;
+    svg += `<text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="${muted}">${v}</text>`;
+    svg += `<text x="${x}" y="${H-mb+16}" text-anchor="middle" font-size="10.5" fill="${muted}">${v}</text>`;
+  });
+  // OLS Line clipped to [1,5]
+  const lx1 = 1.0, lx2 = 5.0;
+  const ly1 = Math.max(0.9, Math.min(5.1, slope * lx1 + intercept));
+  const ly2 = Math.max(0.9, Math.min(5.1, slope * lx2 + intercept));
+  svg += `<line x1="${sx(lx1)}" y1="${sy(ly1)}" x2="${sx(lx2)}" y2="${sy(ly2)}" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6,3"/>`;
+
+  // Deterministic tiny jitter so overlapping integer points are visible
+  for (let k = 0; k < n; k++) {
+    const jx = ((k * 17 % 11) - 5) * 0.015;
+    const jy = ((k * 31 % 11) - 5) * 0.015;
+    const cx = sx(xs[k] + jx), cy = sy(ys[k] + jy);
+    const col = ad[k] ? '#1B365D' : '#D97706';
+    const grp = ad[k] ? '成年人 (≥19歲)' : '青少年 (≤18歲)';
+    svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="${col}" fill-opacity="0.78" stroke="#FFFFFF" stroke-width="0.8" style="cursor:pointer"
+      onmousemove="showTip(event,'<strong>匿名樣本點 (${grp})</strong><br>${e.label}：${xs[k]}<br>${p.label}：${ys[k]}')" onmouseleave="hideTip()"/>`;
+  }
+  svg += `<text x="${ml+cw/2}" y="${H-6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">${e.label} (1–5分)</text>`;
+  svg += `<text x="14" y="${mt+ch/2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}" transform="rotate(-90 14 ${mt+ch/2})">${p.label}</text>`;
+  svg += `</svg>`;
+  document.getElementById('s2ScatterBox').innerHTML = svg;
+}
+
+// =========================================================================
+// 4. SURVEY 2 ITEMS & GROUP COMPARISONS
+// =========================================================================
+function renderItemsChart(part, sortMode, btn) {
+  state.itemPart = part;
+  if (btn) {
+    btn.parentElement.querySelectorAll('.pill:not(#btnItemSort)').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const src = part === 'p2' ? [...DATA.s2_p2_items] : [...DATA.s2_p3_items];
+  if (state.itemSortAsc) src.sort((a, b) => a.mean - b.mean);
+  const W = 540, H = src.length * 25 + 34, ml = 162, mr = 46, mt = 10, mb = 24;
+  const cw = W - ml - mr, ch = H - mt - mb, rh = ch / src.length;
+  const sx = v => ml + ((v - 0.5) / 5.0) * cw;
+  const ink = cssVar('--ink'), muted = cssVar('--muted'), border = cssVar('--border');
+
+  let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+  [1, 2, 3, 4, 5].forEach(v => {
+    const x = sx(v);
+    svg += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-mb}" stroke="${v===3 ? muted : border}" stroke-dasharray="${v===3?'4,3':'2,3'}"/>`;
+    svg += `<text x="${x}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="${muted}">${v}</text>`;
+  });
+  src.forEach((it, i) => {
+    const y = mt + i * rh + rh/2;
+    const col = it.neg ? '#DC2626' : '#0F766E';
+    const xL = sx(Math.max(0.6, it.mean - it.sd)), xR = sx(Math.min(5.4, it.mean + it.sd)), xm = sx(it.mean);
+    const tipHtml = `<strong>${it.code} ${it.label}</strong><br>類別：${it.group}<br>平均數 M = ${it.mean}｜標準差 SD = ${it.sd}`;
+    svg += `<text x="${ml-8}" y="${y+3.5}" text-anchor="end" font-size="10.6" font-weight="700" fill="${ink}">${it.code} ${it.label}</text>`;
+    svg += `<line x1="${xL}" x2="${xR}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2" opacity="0.65"/>`;
+    svg += `<circle cx="${xm}" cy="${y}" r="5.5" fill="${col}" style="cursor:pointer" onmousemove="showTip(event,'${tipHtml}')" onmouseleave="hideTip()"/>`;
+    svg += `<text x="${W-mr+6}" y="${y+3.5}" font-size="10.5" font-weight="800" fill="${col}">${it.mean.toFixed(2)}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('s2ItemsBox').innerHTML = svg;
+}
+function toggleItemSort() {
+  state.itemSortAsc = !state.itemSortAsc;
+  document.getElementById('btnItemSort').classList.toggle('active', state.itemSortAsc);
+  renderItemsChart(state.itemPart);
+}
+
+function renderS2Group(grpKey, btn) {
+  state.s2Group = grpKey;
+  if (btn) {
+    document.querySelectorAll('#s2GroupBtns .pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const G = DATA.s2_groups[grpKey];
+  document.getElementById('s2GroupSub').textContent = G.title + '（星號 ★ 標註 p < .05 顯著差異）';
+  const rows = G.rows, has3 = G.series.length === 3;
+  const W = 540, H = rows.length * 32 + 48, ml = 104, mr = 88, mt = 24, mb = 24;
+  const cw = W - ml - mr, ch = H - mt - mb, rh = ch / rows.length;
+  const sx = v => ml + ((v - 2.0) / 2.5) * cw;
+  const cols = has3 ? ['#DC2626', '#D97706', '#0F766E'] : ['#D97706', '#1B365D'];
+  const ink = cssVar('--ink'), muted = cssVar('--muted'), border = cssVar('--border');
+
+  let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+  // Legend
+  G.series.forEach((s, idx) => {
+    const lx = ml + idx * (has3 ? 132 : 150);
+    svg += `<circle cx="${lx}" cy="10" r="5" fill="${cols[idx]}"/><text x="${lx+9}" y="14" font-size="10.8" font-weight="700" fill="${ink}">${s}</text>`;
+  });
+  [2.5, 3.0, 3.5, 4.0].forEach(v => {
+    const x = sx(v);
+    svg += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-mb}" stroke="${border}" stroke-dasharray="2,3"/>`;
+    svg += `<text x="${x}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="${muted}">${v.toFixed(1)}</text>`;
+  });
+  rows.forEach((r, i) => {
+    const y = mt + i * rh + rh/2;
+    const vals = has3 ? [r.g1, r.g2, r.g3] : [r.g1, r.g2];
+    const minV = Math.min(...vals), maxV = Math.max(...vals);
+    const tipHtml = `<strong>${r.dim}</strong><br>` + G.series.map((s,k)=>`${s}：${vals[k]}`).join('<br>') + `<br>檢定：${r.stat} (p = ${r.p})`;
+    if (r.sig) svg += `<rect x="${ml}" y="${y-rh*0.4}" width="${cw}" height="${rh*0.8}" rx="5" fill="rgba(15,118,110,0.08)"/>`;
+    svg += `<text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="11.2" font-weight="800" fill="${r.sig ? '#0F766E' : ink}">${r.dim}${r.sig?' ★':''}</text>`;
+    svg += `<line x1="${sx(minV)}" x2="${sx(maxV)}" y1="${y}" y2="${y}" stroke="#94A3B8" stroke-width="2.5"/>`;
+    vals.forEach((v, k) => {
+      svg += `<circle cx="${sx(v)}" cy="${y}" r="5.8" fill="${cols[k]}" stroke="#FFF" stroke-width="1.2" style="cursor:pointer" onmousemove="showTip(event,'${tipHtml}')" onmouseleave="hideTip()"/>`;
+    });
+    svg += `<text x="${W-mr+6}" y="${y+3.5}" font-size="10.2" font-weight="700" fill="${r.sig ? '#0F766E' : muted}">${r.stat}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('s2GroupBox').innerHTML = svg;
+}
+
+// =========================================================================
+// 5. MULTIPLE REGRESSION WHAT-IF SIMULATOR & FOREST PLOT
+// =========================================================================
+const SIM_FIELDS = [
+  { key:'ENV_nature', label:'自然節律品質（戶外、陽光、規律作息）', min:1, max:5, step:0.1 },
+  { key:'ENV_space', label:'居住空間品質（獨立、整齊、床桌分離）', min:1, max:5, step:0.1 },
+  { key:'ENV_digital', label:'數位碎片負荷（螢幕時數、短影音、通知）', min:1, max:5, step:0.1 },
+  { key:'ENV_culture', label:'多元自主氛圍（低單一評價、容錯、多元）', min:1, max:5, step:0.1 },
+  { key:'ENV_support', label:'親密情感支持（家庭氣氛、傾聽、尊重）', min:1, max:5, step:0.1 },
+  { key:'age_ord', label:'年齡層（1=12↓, 3=高中, 5=26–40, 6=41–60）', min:1, max:7, step:1 },
+  { key:'sleep_ord', label:'每日睡眠（1=6h內, 2=6–7h, 3=7–8h, 4=8–9h）', min:1, max:5, step:1 },
+  { key:'free_ord', label:'每日自由時間（1=1h內, 2=1–3h, 3=3–5h, 4=5h+）', min:1, max:4, step:1 },
+];
+const PRESETS = {
+  mean: { ...DATA.s2_means },
+  stressed_hs: { ENV_nature:1.8, ENV_space:2.5, ENV_digital:4.0, ENV_culture:2.4, ENV_support:3.0, age_ord:3, sleep_ord:1, free_ord:2 },
+  digital_heavy: { ENV_nature:2.0, ENV_space:3.0, ENV_digital:4.8, ENV_culture:3.0, ENV_support:3.2, age_ord:3, sleep_ord:1, free_ord:4 },
+  ideal: { ENV_nature:4.5, ENV_space:4.2, ENV_digital:1.8, ENV_culture:4.6, ENV_support:4.7, age_ord:4, sleep_ord:3, free_ord:3 },
+};
+let simVals = { ...DATA.s2_means };
+
+function initSimulator() {
+  const wrap = document.getElementById('simSliders');
+  wrap.innerHTML = SIM_FIELDS.map(f => `
+    <div class="slider-row">
+      <div class="slider-head"><span>${f.label}</span><span class="slider-val" id="sv_${f.key}">${simVals[f.key].toFixed(f.step<1?1:0)}</span></div>
+      <input type="range" id="sl_${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${simVals[f.key]}" oninput="onSliderChange('${f.key}', this.value)">
+    </div>`).join('');
+  updateSimulator();
+}
+
+function applyPreset(name, btn) {
+  if (btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  simVals = { ...PRESETS[name] };
+  SIM_FIELDS.forEach(f => {
+    const el = document.getElementById('sl_' + f.key);
+    if (el) el.value = simVals[f.key];
+    document.getElementById('sv_' + f.key).textContent = Number(simVals[f.key]).toFixed(f.step<1?1:0);
+  });
+  updateSimulator();
+}
+
+function onSliderChange(key, val) {
+  simVals[key] = parseFloat(val);
+  const f = SIM_FIELDS.find(x => x.key === key);
+  document.getElementById('sv_' + key).textContent = simVals[key].toFixed(f.step<1?1:0);
+  updateSimulator();
+}
+
+function predictModel(mKey) {
+  const m = DATA.s2_reg[mKey];
+  let y = m.intercept;
+  const contribs = [];
+  m.coefs.forEach(c => {
+    y += c.B * simVals[c.key];
+    contribs.push({ label: c.label, delta: c.B * (simVals[c.key] - DATA.s2_means[c.key]) });
+  });
+  return { y: Math.max(1, Math.min(5, y)), delta: y - m.mean, contribs };
+}
+
+function updateSimulator() {
+  const specs = [
+    { k:'PSY_wellbeing', name:'整體心理健康', col:'#1B365D', goodHigh:true },
+    { k:'PSY_pos', name:'正向心理特質', col:'#0F766E', goodHigh:true },
+    { k:'PSY_load', name:'心理負荷／疏離', col:'#DC2626', goodHigh:false },
+  ];
+  document.getElementById('simGauges').innerHTML = specs.map(s => {
+    const res = predictModel(s.k);
+    const pct = ((res.y - 1) / 4 * 100).toFixed(0);
+    const dSign = res.delta >= 0 ? '+' : '';
+    const dGood = s.goodHigh ? res.delta >= 0 : res.delta <= 0;
+    const dCol = Math.abs(res.delta) < 0.02 ? 'var(--muted)' : (dGood ? '#0F766E' : '#DC2626');
+    return `
+      <div class="gauge-card">
+        <div class="gauge-title">${s.name}</div>
+        <div class="gauge-score" style="color:${s.col}">${res.y.toFixed(2)} <span style="font-size:13px;color:var(--muted)">/ 5</span></div>
+        <div class="gauge-delta" style="color:${dCol}">較均值 ${dSign}${res.delta.toFixed(2)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${s.col}"></div></div>
+      </div>`;
+  }).join('');
+
+  // Contribution chart for PSY_wellbeing
+  const wb = predictModel('PSY_wellbeing');
+  const rows = wb.contribs;
+  const maxAbs = Math.max(0.35, ...rows.map(r => Math.abs(r.delta)));
+  const W = 500, H = 225, ml = 112, mr = 54, mt = 8, mb = 12;
+  const cw = W - ml - mr, ch = H - mt - mb, rh = ch / rows.length, zeroX = ml + cw / 2;
+  const ink = cssVar('--ink'), muted = cssVar('--muted'), border = cssVar('--border');
+  let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+  svg += `<line x1="${zeroX}" x2="${zeroX}" y1="${mt}" y2="${H-mb}" stroke="${muted}" stroke-dasharray="3,2"/>`;
+  rows.forEach((r, i) => {
+    const y = mt + i * rh + rh * 0.2, bh = rh * 0.6;
+    const bw = (Math.abs(r.delta) / maxAbs) * (cw / 2 - 4);
+    const x = r.delta >= 0 ? zeroX : zeroX - bw;
+    const col = r.delta >= 0 ? '#0F766E' : '#DC2626';
+    svg += `<text x="${ml-8}" y="${y+bh/2+4}" text-anchor="end" font-size="11" font-weight="700" fill="${ink}">${r.label.replace('（控制）','')}</text>`;
+    svg += `<rect x="${x}" y="${y}" width="${Math.max(bw, 1.5)}" height="${bh}" rx="4" fill="${col}" opacity="0.88"/>`;
+    svg += `<text x="${W-mr+6}" y="${y+bh/2+4}" font-size="10.8" font-weight="800" fill="${Math.abs(r.delta)<0.005 ? muted : col}">${r.delta>=0?'+':''}${r.delta.toFixed(2)}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('simContribBox').innerHTML = svg;
+}
+
+function renderForest(mKey, btn) {
+  state.forestModel = mKey;
+  if (btn) {
+    btn.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const m = DATA.s2_reg[mKey];
+  const rows = m.coefs;
+  const W = 900, H = 300, ml = 135, mr = 140, mt = 26, mb = 32;
+  const cw = W - ml - mr, ch = H - mt - mb, rh = ch / rows.length;
+  const sx = v => ml + ((v + 0.55) / 1.15) * cw;
+  const ink = cssVar('--ink'), muted = cssVar('--muted'), border = cssVar('--border');
+
+  let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+  svg += `<text x="${ml}" y="15" font-size="12" font-weight="800" fill="${ink}">${m.label}完整模型：R² = ${m.R2} (Adj R² = ${m.AdjR2}, F = ${m.F}, p ${m.p})</text>`;
+  [-0.4, -0.2, 0, 0.2, 0.4].forEach(v => {
+    const x = sx(v);
+    svg += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-mb}" stroke="${v===0 ? '#DC2626' : border}" stroke-dasharray="${v===0?'4,3':'2,3'}"/>`;
+    svg += `<text x="${x}" y="${H-10}" text-anchor="middle" font-size="10.5" fill="${muted}">${v.toFixed(1)}</text>`;
+  });
+  rows.forEach((c, i) => {
+    const y = mt + i * rh + rh / 2;
+    const isSig = ['*','**','***'].includes(c.sig);
+    const col = !isSig ? '#94A3B8' : (c.beta >= 0 ? '#0F766E' : '#DC2626');
+    const tipHtml = `<strong>${c.label}</strong><br>未標準化 B = ${c.B} (SE=${c.SE})<br>標準化 β = ${c.beta} (95% CI [${c.ci_low}, ${c.ci_high}])<br>t = ${c.t}, p = ${c.p}, VIF = ${c.vif}`;
+    svg += `<text x="${ml-10}" y="${y+4}" text-anchor="end" font-size="11.8" font-weight="${isSig?'800':'600'}" fill="${isSig ? ink : muted}">${c.label}</text>`;
+    svg += `<line x1="${sx(c.ci_low)}" x2="${sx(c.ci_high)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2.6"/>`;
+    svg += `<circle cx="${sx(c.beta)}" cy="${y}" r="6.5" fill="${col}" stroke="#FFF" stroke-width="1.4" style="cursor:pointer" onmousemove="showTip(event,'${tipHtml}')" onmouseleave="hideTip()"/>`;
+    svg += `<text x="${W-mr+10}" y="${y+4}" font-size="11" font-weight="800" fill="${col}">β=${c.beta>=0?'+':''}${c.beta.toFixed(3)} (${c.sig})</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('forestBox').innerHTML = svg;
+}
+
+// =========================================================================
+// 6. CROSS-SURVEY 8-DIMENSION INTERACTIVE QUADRANT
+// =========================================================================
+function renderCrossQuadrant() {
+  const W = 620, H = 395, ml = 54, mr = 22, mt = 20, mb = 48;
+  const cw = W - ml - mr, ch = H - mt - mb;
+  const sx = v => ml + ((v - 5) / 53) * cw;
+  const sy = v => mt + ch - (v / 33) * ch;
+  const qx = sx(30), qy = sy(17);
+  const ink = cssVar('--ink'), muted = cssVar('--muted'), border = cssVar('--border');
+
+  let svg = `<svg class="viz" viewBox="0 0 ${W} ${H}">`;
+  // Shaded quadrants
+  svg += `<rect x="${ml}" y="${mt}" width="${qx-ml}" height="${qy-mt}" fill="rgba(15,118,110,0.08)"/>`;
+  svg += `<rect x="${qx}" y="${qy}" width="${W-mr-qx}" height="${H-mb-qy}" fill="rgba(220,38,38,0.08)"/>`;
+  svg += `<rect x="${ml}" y="${qy}" width="${qx-ml}" height="${H-mb-qy}" fill="rgba(217,119,6,0.06)"/>`;
+  svg += `<line x1="${qx}" x2="${qx}" y1="${mt}" y2="${H-mb}" stroke="${muted}" stroke-dasharray="5,4"/>`;
+  svg += `<line x1="${ml}" x2="${W-mr}" y1="${qy}" y2="${qy}" stroke="${muted}" stroke-dasharray="5,4"/>`;
+  svg += `<text x="${ml+8}" y="${mt+16}" font-size="10.8" font-weight="800" fill="#0F766E">象限 II：社會生態塑形層（高環境可塑）</text>`;
+  svg += `<text x="${W-mr-8}" y="${H-mb-8}" text-anchor="end" font-size="10.8" font-weight="800" fill="#DC2626">象限 IV：內在自我核心層（高不可替代 × 低環境波動）</text>`;
+  svg += `<text x="${ml+8}" y="${H-mb-8}" font-size="10.5" font-weight="700" fill="#B45309">象限 III：特定誘因干預區</text>`;
+
+  [10, 20, 30, 40, 50].forEach(v => {
+    svg += `<text x="${sx(v)}" y="${H-mb+16}" text-anchor="middle" font-size="10.5" fill="${muted}">${v}%</text>`;
+  });
+  [0, 10, 20, 30].forEach(v => {
+    svg += `<text x="${ml-8}" y="${sy(v)+4}" text-anchor="end" font-size="10.5" fill="${muted}">${v}%</text>`;
+  });
+
+  DATA.cross8.forEach(d => {
+    const cx = sx(d.no_max), cy = sy(d.r2);
+    const sel = d.id === state.selectedCross;
+    const tipHtml = `<strong>${d.zh} (${d.en})</strong><br>問卷一最高否定率：${d.no_max}%<br>問卷二環境解釋力 R²：${d.r2}%<br>最強因子：${d.driver}<br><em>點擊查看右側深度卡片</em>`;
+    if (sel) svg += `<circle cx="${cx}" cy="${cy}" r="16" fill="${d.color}" opacity="0.22"/>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${sel ? 11 : 8.5}" fill="${d.color}" stroke="#FFFFFF" stroke-width="2" style="cursor:pointer"
+      onclick="selectCross('${d.id}')" onmousemove="showTip(event,'${tipHtml}')" onmouseleave="hideTip()"/>`;
+    const ly = d.id === 'relations' ? cy - 14 : (d.id === 'personality' ? cy + 19 : cy - 13);
+    svg += `<text x="${cx}" y="${ly}" text-anchor="middle" font-size="11.2" font-weight="800" fill="${ink}" style="cursor:pointer" onclick="selectCross('${d.id}')">${d.zh}</text>`;
+  });
+  svg += `<text x="${ml+cw/2}" y="${H-6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">問卷一：身分不可替代性（最高否定率 No %）</text>`;
+  svg += `<text x="15" y="${mt+ch/2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}" transform="rotate(-90 15 ${mt+ch/2})">問卷二：環境解釋力 R² (%)</text>`;
+  svg += `</svg>`;
+  document.getElementById('crossQuadBox').innerHTML = svg;
+  renderCrossDetail();
+}
+
+function selectCross(id) {
+  state.selectedCross = id;
+  renderCrossQuadrant();
+}
+
+function renderCrossDetail() {
+  const d = DATA.cross8.find(x => x.id === state.selectedCross);
+  document.getElementById('crossDetailCard').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <div style="font-size:12px;font-weight:800;color:${d.color};">${d.quad}</div>
+        <div style="font-size:20px;font-weight:900;color:var(--ink);">${d.zh} <span style="font-size:14px;color:var(--muted);">${d.en} (${d.qid})</span></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="font-size:11.5px;color:var(--muted);font-weight:700;">問卷一：否定原個體比例</div>
+        <div style="font-size:21px;font-weight:900;color:#DC2626;margin:3px 0;">${d.no_max}%</div>
+        <div style="font-size:11.5px;color:var(--muted);">消失否定 ${d.no_a}% ｜ 替換否定 ${d.no_b}%</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="font-size:11.5px;color:var(--muted);font-weight:700;">問卷二：五大環境解釋力</div>
+        <div style="font-size:21px;font-weight:900;color:#0F766E;margin:3px 0;">R² = ${d.r2}%</div>
+        <div style="font-size:11.5px;color:var(--muted);">模型顯著性 p = ${d.reg_p}</div>
+      </div>
+    </div>
+    <div style="font-size:13.6px;line-height:1.75;">
+      <p style="margin-bottom:8px;"><strong>最強環境驅動因子：</strong>${d.driver}</p>
+      <p style="margin-bottom:8px;"><strong>題項層次實證機制：</strong>${d.mech}</p>
+      <p style="margin-bottom:12px;"><strong>理論與實務啟示：</strong>${d.insight}</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:10px;border-top:1px solid var(--border);">
+      ${DATA.cross8.map(x => `<button class="pill ${x.id===d.id?'active':''}" style="padding:4px 9px;font-size:11.5px;" onclick="selectCross('${x.id}')">${x.zh}</button>`).join('')}
+    </div>`;
+}
+
+// =========================================================================
+// 7. SEARCHABLE & SORTABLE FULL DATA TABLES
+// =========================================================================
+function switchDataTable(t, btn) {
+  state.activeTable = t; state.sortCol = null;
+  document.querySelectorAll('#tables .pill-bar .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('s1TblControls').style.display = t === 's1' ? 'flex' : 'none';
+  renderFullTable();
+}
+
+function sortByCol(col) {
+  if (state.sortCol === col) state.sortDir *= -1;
+  else { state.sortCol = col; state.sortDir = 1; }
+  renderFullTable();
+}
+
+function renderFullTable() {
+  const wrap = document.getElementById('fullTableWrap');
+  if (state.activeTable === 's1') {
+    const c = DATA.s1_cohorts[state.s1Cohort];
+    document.getElementById('tblCohortNote').textContent = `目前顯示族群：${c.label}（n = ${c.n}，可於第二章切換族群）`;
+    const q = (document.getElementById('tblSearch').value || '').trim().toLowerCase();
+    let rows = DATA.s1_item_meta.map(m => ({ ...m, ...c.items[m.key] }))
+      .filter(r => !q || (r.key + r.dim + r.desc).toLowerCase().includes(q));
+    if (state.sortCol) {
+      rows.sort((a, b) => (a[state.sortCol] > b[state.sortCol] ? 1 : -1) * state.sortDir);
+    }
+    wrap.innerHTML = `<table class="data-tbl"><thead><tr>
+      <th onclick="sortByCol('key')">題號 ⇅</th><th onclick="sortByCol('dim')">維度 ⇅</th><th>實驗情境摘要</th>
+      <th class="num" onclick="sortByCol('pct')">肯定／延續 % ⇅</th><th class="num" onclick="sortByCol('no_pct')">否定／改變 % ⇅</th>
+      <th class="num">Wilson 95% CI</th><th class="num" onclick="sortByCol('p_val')">二項檢定 p ⇅</th>
+    </tr></thead><tbody>` + rows.map(r => `<tr>
+      <td><strong>${r.key}</strong></td><td>${r.dim}</td><td>${r.desc}</td>
+      <td class="num"><strong>${r.pos} (${r.pct.toFixed(1)}%)</strong></td>
+      <td class="num">${r.neg} (${r.no_pct.toFixed(1)}%)</td>
+      <td class="num">[${r.ci[0]}%, ${r.ci[1]}%]</td>
+      <td class="num"><span class="badge ${r.p_val<0.05?'b-sig':'b-ns'}">${r.p}</span></td>
+    </tr>`).join('') + `</tbody></table>`;
+  } else if (state.activeTable === 'reg') {
+    const wb = DATA.s2_reg.PSY_wellbeing.coefs, pos = DATA.s2_reg.PSY_pos.coefs, ld = DATA.s2_reg.PSY_load.coefs;
+    wrap.innerHTML = `<table class="data-tbl"><thead><tr>
+      <th>預測變項</th><th class="num">整體健康 β (p)</th><th class="num">正向特質 β (p)</th><th class="num">心理負荷 β (p)</th><th class="num">VIF</th>
+    </tr></thead><tbody>` + wb.map((r, i) => `<tr>
+      <td><strong>${r.label}</strong></td>
+      <td class="num"><span class="badge ${['*','**','***'].includes(r.sig)?'b-sig':'b-ns'}">${r.beta>=0?'+':''}${r.beta.toFixed(3)} (${r.p})</span></td>
+      <td class="num"><span class="badge ${['*','**','***'].includes(pos[i].sig)?'b-sig':'b-ns'}">${pos[i].beta>=0?'+':''}${pos[i].beta.toFixed(3)} (${pos[i].p})</span></td>
+      <td class="num"><span class="badge ${['*','**','***'].includes(ld[i].sig)?'b-red':'b-ns'}">${ld[i].beta>=0?'+':''}${ld[i].beta.toFixed(3)} (${ld[i].p})</span></td>
+      <td class="num">${r.vif.toFixed(2)}</td>
+    </tr>`).join('') + `<tr style="font-weight:800;background:var(--surface-alt);">
+      <td>模型整體適配</td><td class="num">R² = .452 (Adj .406)</td><td class="num">R² = .525 (Adj .485)</td><td class="num">R² = .197 (Adj .130)</td><td class="num">SW p=.969</td>
+    </tr></tbody></table>`;
+  } else {
+    wrap.innerHTML = `<table class="data-tbl"><thead><tr>
+      <th>心理維度</th><th class="num">問卷一消失否定</th><th class="num">問卷一替換否定</th><th class="num">問卷二環境 R²</th><th class="num">模型 p</th><th>最強環境因子</th><th>象限定位</th>
+    </tr></thead><tbody>` + DATA.cross8.map(d => `<tr>
+      <td><strong>${d.zh} (${d.qid})</strong></td>
+      <td class="num">${d.no_a}%</td>
+      <td class="num"><strong>${d.no_b}%</strong></td>
+      <td class="num"><strong>${d.r2}%</strong></td>
+      <td class="num">${d.reg_p}</td>
+      <td>${d.driver}</td>
+      <td><span class="badge ${d.no_max>=30?'b-red':'b-sig'}">${d.quad}</span></td>
+    </tr>`).join('') + `</tbody></table>`;
+  }
+}
+
+function renderAll() {
+  renderDemoChart(currentDemoMode);
+  renderS1All();
+  renderS2Heatmap();
+  renderS2Scatter();
+  renderItemsChart(state.itemPart);
+  renderS2Group(state.s2Group);
+  updateSimulator();
+  renderForest(state.forestModel);
+  renderCrossQuadrant();
+  renderFullTable();
+}
+
+// Scroll-spy top nav
+const navLinks = document.querySelectorAll('#topNav a');
+const navTargets = Array.from(navLinks).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 110;
+  let cur = navTargets[0];
+  for (const t of navTargets) if (t.offsetTop <= y) cur = t;
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id));
+}, { passive: true });
+
+// Init
+initSimulator();
+renderAll();
+</script>
+</body>
+</html>
